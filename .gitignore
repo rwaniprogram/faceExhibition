@@ -1,0 +1,4 @@
+tests/shots_*
+*.y4m
+node_modules/
+.DS_Store
