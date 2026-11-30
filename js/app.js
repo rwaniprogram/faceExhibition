@@ -21,13 +21,13 @@
   const h = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; for (const k of kids) if (k != null) n.append(k); return n; };
   const host = createHost();
 
-  const studio = h("div", "studio", h("div", "floor"));
-  [[8, 12], [60, 6], [96, 92], [186, 40], [120, 10], [30, 96], [176, 90], [100, 50]].forEach(([x, y], i) => { const t = h("i", "twinkle"); t.style.cssText = `left:${x}rem;top:${y}rem;animation-delay:${i * 0.37}s`; studio.append(t); });
+  const studio = h("div", "room", h("div", "light"), h("div", "wains"), h("div", "rail"));
 
-  const orderNum = h("b", "", "0");
+  const orderNum = h("b", "", "72");
+  const ecgCanvas = h("canvas", ""); ecgCanvas.width = 440; ecgCanvas.height = 96;
   const topbar = h("header", "topbar",
-    h("div", "logo", h("span", "live", "진료 중"), h("b", "", S.CLINIC), h("small", "", `원장 ${S.HOST.replace(" 원장", "")}`)),
-    h("div", "orders", "❤ 원장님 두근두근", orderNum, "bpm"));
+    h("div", "sign", h("i", "cross"), h("b", "", S.CLINIC), h("small", "", `원장 ${S.HOST.replace(" 원장", "")}`)),
+    h("div", "vitals", h("span", "lamp", "진료 중"), h("div", "ecg", ecgCanvas, orderNum, h("small", "", "bpm"))));
 
   const video = h("video", ""); video.muted = true; video.playsInline = true; video.autoplay = true;
   const live = h("canvas", "live-mesh");
@@ -40,6 +40,7 @@
 
   const sticker = h("div", "sticker", h("div", "ic"), h("div", "tx"));
   const hostZone = h("div", "host-zone", host.el);
+  const desk = h("div", "desk", h("div", "plate", h("small", "", "원장"), h("b", "", S.HOST.replace(" 원장", ""))));
   const said = h("p", "");
   const bubble = h("div", "bubble", h("span", "who", S.HOST), said, h("span", "next", "▼"));
   const choices = h("div", "choices");
@@ -52,10 +53,12 @@
   const ticker = h("div", "ticker", h("b", "", "진료 안내"), tickerRun);
 
   const startBtn = h("button", "choice go", S.SCRIPT.start);
-  const floats = S.SCRIPT.floats.map((w, i) => { const f = h("span", "float", w); const spot = [[92, 18], [114, 34], [94, 56], [116, 66], [98, 84], [72, 60]][i]; f.style.cssText = `left:${spot[0]}rem;top:${spot[1]}rem;--r:${i % 2 ? -5 : 5}deg;animation-delay:${i * 0.5}s`; return f; });
-  const start = h("div", "start", h("h1", "", h("span", "", S.SCRIPT.title[0]), h("strong", "", S.SCRIPT.title[1])), startBtn, h("p", "promise", S.SCRIPT.notice), ...floats);
+  const board = h("div", "board", h("h2", "", S.SCRIPT.deptTitle),
+    h("ul", "", ...S.SCRIPT.depts.map(([ic, name], i) => { const li = h("li", "", h("i", "", ic), name); li.style.setProperty("--i", i); return li; })),
+    h("p", "", S.SCRIPT.hours));
+  const start = h("div", "start", h("span", "kicker", "오늘의 환자 모집"), h("h1", "", h("span", "", S.SCRIPT.title[0]), h("strong", "", S.SCRIPT.title[1])), startBtn, h("p", "promise", S.SCRIPT.notice), board);
 
-  stage.append(studio, topbar, tv, card, sticker, hostZone, bubble, choices, start, pow, ticker, confetti, toast, debug);
+  stage.append(studio, topbar, tv, card, sticker, hostZone, desk, bubble, choices, start, pow, ticker, confetti, toast, debug);
   bubble.addEventListener("click", () => skip());
 
   // ---------- 상태 ----------
@@ -98,7 +101,7 @@
     const mine = ++speech; let rush = false;
     skip = () => { rush = true; };
     if (pose) host.pose(pose);
-    bubble.classList.remove("waiting", "bump"); void bubble.offsetWidth; bubble.classList.add("on", "bump");
+    bubble.classList.remove("waiting"); bubble.classList.add("on");
     host.talk(true); speakAloud(line); sound.blip();
     for (let i = 1; i <= whole.length && !rush; i += 1) {
       said.textContent = whole.slice(0, i);
@@ -154,9 +157,33 @@
   const pad = (n) => String(n).padStart(4, "0");
 
   // ---------- 원장님 두근두근 (재미용 장식: 좋은 장면마다 원장님 심박이 오르고 천천히 내려옴) ----------
-  let orders = 72;
-  function heartUp(n) { orders = Math.min(180, orders + Math.max(1, Math.round(n / 25))); orderNum.textContent = String(orders); orderNum.classList.remove("bump"); void orderNum.offsetWidth; orderNum.classList.add("bump"); }
-  orderNum.textContent = "72"; setInterval(() => { if (orders > 72) { orders -= 1; orderNum.textContent = String(orders); } }, 700);
+  // 목표 심박(target)만 올리고, 보이는 숫자와 심전도 속도는 매 프레임 부드럽게 따라갑니다.
+  let target = 72; let bpm = 72;
+  function heartUp(n) { target = Math.min(160, target + Math.max(1, Math.round(n / 25))); }
+  setInterval(() => { if (target > 72) target -= 1; }, 900);
+  (() => {
+    const g = ecgCanvas.getContext("2d"); const W = ecgCanvas.width; const H = ecgCanvas.height;
+    const ys = new Float32Array(W).fill(H * 0.6); let phase = 0; let last = performance.now(); let x = 0;
+    const wave = (p) => { // 한 박자(0~1)의 심전도 모양: P파, QRS, T파
+      const bump = (c, w, a) => a * Math.exp(-((p - c) ** 2) / (2 * w * w));
+      return bump(0.12, 0.025, 0.12) - bump(0.24, 0.008, 0.12) + bump(0.27, 0.012, 1) - bump(0.30, 0.01, 0.3) + bump(0.5, 0.045, 0.22);
+    };
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      bpm += (target - bpm) * Math.min(1, dt * 1.5);
+      orderNum.textContent = String(Math.round(bpm));
+      const steps = Math.max(1, Math.round(dt * 160));
+      for (let i = 0; i < steps; i += 1) { phase = (phase + (bpm / 60) * (dt / steps)) % 1; x = (x + 1) % W; ys[x] = H * 0.62 - wave(phase) * H * 0.5; }
+      g.clearRect(0, 0, W, H); g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round";
+      for (let k = 1; k < W; k += 1) {
+        const i = (x + 1 + k) % W; const j = (x + k) % W; if (i === 0) continue;
+        g.strokeStyle = `rgba(62,224,173,${(k / W) ** 1.6})`; g.beginPath(); g.moveTo(j, ys[j]); g.lineTo(i, ys[i]); g.stroke();
+      }
+      g.fillStyle = "#bfffe9"; g.beginPath(); g.arc(x, ys[x], 5, 0, 7); g.fill();
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })();
 
   // ---------- 소리 (WebAudio로 직접 만든 짧은 효과음) ----------
   const sound = (() => {
@@ -183,16 +210,21 @@
 
   // ---------- 색종이 ----------
   function party(ms = 2600) {
-    const g = confetti.getContext("2d"); const colors = ["#ff2e88", "#ffe14d", "#2ee6a8", "#39c6ff", "#ffffff"];
-    const bits = Array.from({ length: 160 }, () => ({ x: Math.random() * 1920, y: -40 - Math.random() * 400, vx: (Math.random() - 0.5) * 6, vy: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, w: 10 + Math.random() * 12, c: colors[Math.floor(Math.random() * colors.length)] }));
-    const t0 = performance.now();
-    const frame = () => {
-      const t = performance.now() - t0;
-      g.clearRect(0, 0, 1920, 1080);
-      for (const b of bits) { b.x += b.vx; b.y += b.vy; b.r += b.vr; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); g.restore(); }
-      if (t < ms) requestAnimationFrame(frame); else g.clearRect(0, 0, 1920, 1080);
+    // 종이 조각처럼: 위로 터졌다가 중력과 공기 저항으로 천천히 흔들리며 내려오고, 끝에는 서서히 사라집니다.
+    const g = confetti.getContext("2d"); const colors = ["#14a37f", "#3ee0ad", "#ffd54a", "#f2577c", "#5bc3f0", "#ffffff"];
+    const bits = Array.from({ length: 130 }, () => { const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6; const sp = 9 + Math.random() * 9; return { x: 400 + Math.random() * 1120, y: 1000, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 1.6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2, sw: Math.random() * 6, w: 12 + Math.random() * 10, c: colors[Math.floor(Math.random() * colors.length)] }; });
+    const t0 = performance.now(); let last = t0;
+    const frame = (now) => {
+      const t = now - t0; const k = Math.min(2, (now - last) / 16.7); last = now;
+      g.clearRect(0, 0, 1920, 1080); g.globalAlpha = Math.max(0, Math.min(1, (ms + 900 - t) / 900));
+      for (const b of bits) {
+        b.vy += 0.32 * k; b.vx *= 0.985 ** k; b.vy *= 0.985 ** k; b.vy = Math.min(b.vy, 4.5);
+        b.sw += 0.06 * k; b.x += (b.vx + Math.sin(b.sw) * 1.2) * k; b.y += b.vy * k; b.r += b.vr * k;
+        g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.scale(1, Math.cos(b.sw * 1.7)); g.fillStyle = b.c; g.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); g.restore();
+      }
+      if (t < ms + 900) requestAnimationFrame(frame); else g.clearRect(0, 0, 1920, 1080);
     };
-    frame();
+    requestAnimationFrame(frame);
   }
 
   // ---------- 눈(카메라 + 얼굴 인식) ----------
@@ -237,8 +269,8 @@
       if (!tv.classList.contains("frozen") && scene === "shoot") {
         const du = new vision.DrawingUtils(g);
         const good = state.mesh === "good";
-        du.drawConnectors(lm, vision.FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: good ? "rgba(46,230,168,.5)" : "rgba(255,255,255,.18)", lineWidth: 1 });
-        du.drawConnectors(lm, vision.FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, { color: good ? "#2ee6a8" : "rgba(255,255,255,.6)", lineWidth: 3 });
+        du.drawConnectors(lm, vision.FaceLandmarker.FACE_LANDMARKS_TESSELATION, { color: good ? "rgba(62,224,173,.45)" : "rgba(255,255,255,.18)", lineWidth: 1 });
+        du.drawConnectors(lm, vision.FaceLandmarker.FACE_LANDMARKS_FACE_OVAL, { color: good ? "#3ee0ad" : "rgba(255,255,255,.6)", lineWidth: 3 });
       }
       host.look((0.5 - frame.x) * 2.2, (frame.y - 0.45) * 2);
       listener?.(frame);
@@ -423,7 +455,7 @@
     g.fillStyle = `rgba(14,11,38,${dim})`; g.fillRect(0, 0, Sz, Sz);
     const vision = eye.vision();
     if (mesh > 0 && shot.landmarks && vision) {
-      g.strokeStyle = `rgba(46,230,168,${0.55 * mesh})`; g.lineWidth = Sz / 900; g.beginPath();
+      g.strokeStyle = `rgba(62,224,173,${0.5 * mesh})`; g.lineWidth = Sz / 900; g.beginPath();
       for (const { start: a0, end: b0 } of vision.FaceLandmarker.FACE_LANDMARKS_TESSELATION) {
         const a = crop.map({ x: shot.landmarks[a0].x * shot.W, y: shot.landmarks[a0].y * shot.H });
         const b = crop.map({ x: shot.landmarks[b0].x * shot.W, y: shot.landmarks[b0].y * shot.H });
@@ -431,45 +463,45 @@
       }
       g.stroke();
     } else if (mesh > 0) {
-      g.fillStyle = `rgba(46,230,168,${mesh})`;
+      g.fillStyle = `rgba(62,224,173,${mesh})`;
       for (const q of Object.values(shot.points)) { const a = crop.map(q); g.beginPath(); g.arc(a.x, a.y, Sz / 220, 0, 7); g.fill(); }
     }
     g.restore();
   }
   function drawSketch(g, shot, crop) {
     const Sz = crop.S; const P = (k) => crop.map(shot.points[k]);
-    const grd = g.createLinearGradient(0, 0, 0, Sz); grd.addColorStop(0, "#5226d6"); grd.addColorStop(1, "#2a1478");
+    const grd = g.createLinearGradient(0, 0, 0, Sz); grd.addColorStop(0, "#1d3047"); grd.addColorStop(1, "#0f1b2b");
     g.fillStyle = grd; g.fillRect(0, 0, Sz, Sz);
     const ring = ["meshTop", "foreheadRight", "templeRight", "faceRight", "cheekRight", "jawRight", "chinRight", "chin", "chinLeft", "jawLeft", "cheekLeft", "faceLeft", "templeLeft", "foreheadLeft"].map(P);
-    g.fillStyle = "#ffd7b5"; g.strokeStyle = "#1a1446"; g.lineWidth = Sz / 130; g.beginPath();
+    g.fillStyle = "#f3c9a6"; g.strokeStyle = "#22304a"; g.lineWidth = Sz / 130; g.beginPath();
     ring.forEach((q, i) => { const nx = ring[(i + 1) % ring.length]; const m = { x: (q.x + nx.x) / 2, y: (q.y + nx.y) / 2 }; if (!i) g.moveTo(m.x, m.y); else g.quadraticCurveTo(q.x, q.y, m.x, m.y); });
     g.quadraticCurveTo(ring[0].x, ring[0].y, (ring[0].x + ring[1].x) / 2, (ring[0].y + ring[1].y) / 2); g.closePath(); g.fill(); g.stroke();
     g.lineCap = "round";
     const line = (...ks) => { g.beginPath(); ks.map(P).forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); g.stroke(); };
     g.lineWidth = Sz / 100; line("browLeftInner", "browLeftTop", "browLeftOuter"); line("browRightInner", "browRightTop", "browRightOuter");
     g.lineWidth = Sz / 170;
-    for (const s of ["Left", "Right"]) { const o = P(`eye${s}Outer`); const i = P(`eye${s}Inner`); const tp = P(`eye${s}Top`); const b = P(`eye${s}Bottom`); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(o.x, o.y); g.quadraticCurveTo(tp.x, tp.y - (b.y - tp.y), i.x, i.y); g.quadraticCurveTo(b.x, b.y + (b.y - tp.y) * 0.6, o.x, o.y); g.fill(); g.stroke(); g.fillStyle = "#1a1446"; g.beginPath(); g.arc((o.x + i.x) / 2, (tp.y + b.y) / 2, Sz / 90, 0, 7); g.fill(); }
+    for (const s of ["Left", "Right"]) { const o = P(`eye${s}Outer`); const i = P(`eye${s}Inner`); const tp = P(`eye${s}Top`); const b = P(`eye${s}Bottom`); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(o.x, o.y); g.quadraticCurveTo(tp.x, tp.y - (b.y - tp.y), i.x, i.y); g.quadraticCurveTo(b.x, b.y + (b.y - tp.y) * 0.6, o.x, o.y); g.fill(); g.stroke(); g.fillStyle = "#22304a"; g.beginPath(); g.arc((o.x + i.x) / 2, (tp.y + b.y) / 2, Sz / 90, 0, 7); g.fill(); }
     line("glabella", "noseTip", "noseBase"); line("noseLeft", "noseBase", "noseRight");
     const ml = P("mouthLeft"); const mr = P("mouthRight"); const ul = P("upperLip"); const ll = P("lowerLip");
     g.fillStyle = "#ff6f91"; g.beginPath(); g.moveTo(ml.x, ml.y); g.quadraticCurveTo(ul.x, ul.y - Sz / 70, mr.x, mr.y); g.quadraticCurveTo(ll.x, ll.y + Sz / 55, ml.x, ml.y); g.fill(); g.stroke();
-    g.fillStyle = "rgba(255,255,255,.85)"; g.font = `${Sz / 30}px 'Black Han Sans', sans-serif`; g.textAlign = "right"; g.fillText("예시 얼굴", Sz - Sz / 30, Sz - Sz / 30); g.textAlign = "left";
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = `${Sz / 30}px 'Jua', sans-serif`; g.textAlign = "right"; g.fillText("예시 얼굴", Sz - Sz / 30, Sz - Sz / 30); g.textAlign = "left";
   }
-  function seg(g, a, b, t, color = "#ffe14d", w = 7) {
+  function seg(g, a, b, t, color = "#3ee0ad", w = 6) {
     if (t <= 0) return;
     const x = a.x + (b.x - a.x) * t; const y = a.y + (b.y - a.y) * t;
     g.save(); g.lineCap = "round";
-    g.strokeStyle = "#1a1446"; g.lineWidth = w + 7; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(x, y); g.stroke();
+    g.strokeStyle = "rgba(15,27,43,.7)"; g.lineWidth = w + 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(x, y); g.stroke();
     g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(x, y); g.stroke();
-    for (const q of t >= 1 ? [a, b] : [a]) { g.fillStyle = color; g.beginPath(); g.arc(q.x, q.y, w + 4, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#1a1446"; g.stroke(); }
+    for (const q of t >= 1 ? [a, b] : [a]) { g.fillStyle = color; g.beginPath(); g.arc(q.x, q.y, w + 4, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#22304a"; g.stroke(); }
     g.restore();
   }
-  function tag(g, text, x, y, t = 1, color = "#ffe14d") {
+  function tag(g, text, x, y, t = 1, color = "#ffffff") {
     if (t < 0.55 || !text) return;
     g.save(); g.globalAlpha = Math.min(1, (t - 0.55) / 0.3);
-    g.font = "44px 'Black Han Sans', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "44px 'Jua', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     const w = g.measureText(text).width + 40;
     x = Math.max(w / 2 + 10, Math.min(g.canvas.width - w / 2 - 10, x)); y = Math.max(40, y);
-    g.fillStyle = "#1a1446"; g.beginPath(); g.roundRect(x - w / 2, y - 32, w, 64, 32); g.fill();
+    g.fillStyle = "rgba(12,107,85,.95)"; g.beginPath(); g.roundRect(x - w / 2, y - 32, w, 64, 32); g.fill();
     g.fillStyle = color; g.fillText(text, x, y + 2); g.restore();
   }
   const fx = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : "-");
@@ -477,7 +509,7 @@
     const L = (a, b, text, color) => ({ a: P(a), b: P(b), text, color });
     const vert = (top, bottom, x, text, color) => ({ a: { x, y: P(top).y }, b: { x, y: P(bottom).y }, text, color });
     const midX = (P("faceLeft").x + P("faceRight").x) / 2;
-    const soft = "#ffffff";
+    const soft = "rgba(255,255,255,.75)";
     const M = {
       faceRatio: [L("faceLeft", "faceRight", `폭 ${fx(v.faceRatio)}%`), vert("meshTop", "chin", midX, "", soft)],
       jawCheek: [L("faceLeft", "faceRight", "", soft), L("jawLeft", "jawRight", `턱 ${fx(v.jawCheek)}%`)],
@@ -491,7 +523,7 @@
       mouthLift: [L("mouthLeft", "mouthRight", `입꼬리 ${fx(v.mouthLift)}%`)],
       philtrumLower: [L("noseBase", "upperLip", `인중 ${fx(v.philtrumLower)}%`), L("upperLip", "chin", "", soft)],
       chinWidth: [L("chinLeft", "chinRight", `턱끝 ${fx(v.chinWidth)}%`), L("jawLeft", "jawRight", "", soft)],
-      symmetry: [L("glabella", "chin", `균형 ${fx(v.symmetry, 0)}점`, "#2ee6a8")],
+      symmetry: [L("glabella", "chin", `균형 ${fx(v.symmetry, 0)}점`, "#ffd54a")],
       smileLift: [L("mouthLeft", "mouthRight", `웃음 +${fx(v.smileLift)}`)],
     };
     return M[key] || [];
@@ -512,7 +544,11 @@
       frame();
     });
   }
-  const drawLines = (key) => (g, P, t) => { const v = visitor.values; linesFor(key, P, v).forEach((l, j, arr) => { const tt = Math.max(0, Math.min(1, t * arr.length - j)); seg(g, l.a, l.b, tt, l.color || "#ffe14d"); tag(g, l.text, (l.a.x + l.b.x) / 2, Math.min(l.a.y, l.b.y) - 52, tt); }); };
+  const drawLines = (key) => (g, P, t) => {
+    const ls = linesFor(key, P, visitor.values).map((l, j, arr) => { const lin = Math.max(0, Math.min(1, t * arr.length - j)); return { ...l, tt: 1 - (1 - lin) ** 3 }; });
+    ls.forEach((l) => seg(g, l.a, l.b, l.tt, l.color || "#3ee0ad"));
+    ls.forEach((l) => tag(g, l.text, (l.a.x + l.b.x) / 2, Math.min(l.a.y, l.b.y) - 52, l.tt));
+  };
 
   // ---------- 4. 상품 검수 ----------
   async function ponder() {
@@ -600,12 +636,13 @@
     const stamp = h("div", "stamp", "완치");
     const product = h("div", "product", h("span", "ic", c.icon), c.product);
     card.replaceChildren(
-      h("header", "", h("b", "", S.SCRIPT.cardTitle), h("span", "", `${date} · No.${pad(visitor.no)}`)),
-      h("div", "hero", thumb, h("div", "", h("span", "limited", `환자 · ${visitor.name || "익명"} · ${visitor.age ? `${visitor.age}대` : ""}`), product, h("div", "tags", c.tags.join(" ")))),
+      h("header", "", h("div", "", h("b", "", S.SCRIPT.cardTitle), h("small", "", S.CLINIC)), h("span", "", `No.${pad(visitor.no)}`, h("br"), date)),
+      h("div", "hero", thumb, h("div", "", h("span", "limited", `환자 · ${visitor.name || "익명"}${visitor.age ? ` · ${visitor.age}대` : ""}`), product, h("div", "tags", c.tags.join(" ")))),
+      h("div", "sect", "처방 내역"),
       h("div", "specs", ...c.specs.map(([k, v]) => h("div", "spec", h("small", "", k), h("b", "", v)))),
       h("div", "bottom", h("div", "price", h("s", "", S.SCRIPT.priceWhy), h("b", "", S.SCRIPT.price)), h("div", "rx", h("small", "", "원장님 처방"), c.rx)),
-      h("div", "foot", S.SCRIPT.cardFoot), stamp);
-    setTimeout(() => { stamp.classList.add("on"); sound.shutter(); }, 700);
+      h("footer", "", h("span", "quote", S.SCRIPT.cardFoot), h("span", "signoff", `원장 ${S.HOST.replace(" 원장", "")}`, h("i", "", "(인)"), stamp)));
+    setTimeout(() => { if (ctx.alive()) { stamp.classList.add("on"); sound.shutter(); } }, 1300);
     say(ctx, S.SCRIPT.bye, { hold: null, pose: "wink" });
     const options = [{ label: S.SCRIPT.save, icon: "💾", value: "save", cls: "primary" }, { label: S.SCRIPT.again, icon: "🔁", value: "again" }];
     if (visitor.shot?.image && !visitor.shared) options.push({ label: "숫자만 기부", icon: "📊", value: "share" });
