@@ -1,0 +1,59 @@
+/* 야밤 점집: the phone page in the same dark fortune-teller's room as the exhibition screen (talk/occult.css).
+   Loaded after style.css; it only changes colours, fonts and a few shapes, never the flow. */
+@import url("../talk/occult-fonts.css");
+:root {
+  --paper: #0e0909; --ink: #e9ddc7; --lime: #b5302a; --lime-soft: #2a1514; --white: #1d1314; --green: #d9a65a; --green-soft: #a97c44; --rim: #150c0c;
+  --shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  --talisman: linear-gradient(176deg, #efe2c3, #d8c393); --talisman-ink: #3b0d0b; --title: "Song Myung", "Gowun Batang", serif;
+}
+html { background: var(--paper); }
+body { font-family: "Gowun Batang", "AppleMyungjo", "Nanum Myeongjo", serif; font-synthesis: none;
+  background: radial-gradient(120% 60% at 50% 0%, #2a0f0d 0%, transparent 60%), var(--paper); background-attachment: fixed; }
+em { background: linear-gradient(transparent 60%, rgba(181, 48, 42, 0.55) 60% 94%, transparent 94%); }
+.cover h1, .how-hero h2, .headline, .mean, .card h2, .poll-thanks { font-family: var(--title); font-weight: 400; letter-spacing: 0; }
+.cover h1 { text-shadow: 0 0 24px rgba(255, 110, 60, 0.35); }
+.cover h1 .mark { background: var(--lime); color: #f5e9d4; padding: 0 0.18em; border-radius: 3px; box-shadow: 0 0 30px rgba(181, 48, 42, 0.5); }
+.team { color: #6d5a4a; letter-spacing: 0.3em; }
+.stage .dot { background: radial-gradient(circle at 50% 45%, #b5302a 0%, #6d1410 58%, #2a0806 100%); box-shadow: 0 0 60px rgba(181, 48, 42, 0.45); }
+.stage .desk { background: linear-gradient(#5a1212, #2a0807); border-radius: 0 0 6px 6px; }
+/* buttons and speech become talisman paper with dark-red ink */
+.cta, .how-start { border-radius: 4px; background: var(--talisman); color: var(--talisman-ink); font-family: var(--title); font-weight: 400; box-shadow: 0 0 26px rgba(255, 170, 90, 0.18), var(--shadow); }
+.plain, .any { border-radius: 4px; background: #1d1314; color: var(--ink); border: 1px solid #4a2522; }
+.bubble, .said { border-radius: 4px; background: var(--talisman); color: var(--talisman-ink); }
+.say { border-radius: 4px; background: #1d1314; border-left: 3px solid var(--lime); }
+.say.advice { border-radius: 4px; background: #2a1514; border-left-color: var(--green); }
+.chip, .poll-chip { border-radius: 4px; background: #1d1314; border: 1px solid #3a1d1b; }
+.chip.is-on, .poll-chip.is-on { background: var(--talisman); color: var(--talisman-ink); }
+.sentence { border-radius: 4px; background: #1d1314; color: var(--ink); border: 1px solid #3a1d1b; }
+.name { border-radius: 3px; background: var(--talisman); color: var(--talisman-ink); font-family: var(--title); }
+.name:focus { box-shadow: 0 0 0 3px var(--lime); }
+.topic h2, .closing h2, .survey h2, .tags span { border-radius: 3px; background: var(--lime); color: #f5e9d4; }
+.how-hero h2 { background: none; color: var(--ink); text-shadow: 0 0 24px rgba(255, 110, 60, 0.35); }
+.how-promise { border-radius: 4px; background: #1d1314; color: var(--ink); }
+.how-ghost { color: #241211; font-family: var(--title); }
+.how-no { background: var(--lime); color: #f5e9d4; }
+.how-no.aside { background: #1d1314; color: var(--green); }
+.how-step.how-last .how-item { background: #1d1314; }
+.how-words p strong { background-image: linear-gradient(rgba(181, 48, 42, 0.6), rgba(181, 48, 42, 0.6)); }
+/* the mirror */
+.glass { border-radius: 50% / 46%; background: conic-gradient(var(--lime) calc(var(--p) * 360deg), #2a1514 0); box-shadow: 0 0 40px rgba(181, 48, 42, 0.35); }
+.glass.is-full { background: var(--lime); }
+.glass video { border-radius: 50% / 46%; filter: sepia(0.45) contrast(1.05) brightness(0.9); background: #000; }
+.oval { border-color: rgba(233, 221, 199, 0.55); }
+.cue-word { background: #1d1314; color: var(--ink); border: 1px solid var(--lime); }
+.cue[data-cue="trouble"] .cue-word { background: var(--talisman); color: var(--talisman-ink); }
+.cue-arrow path { stroke: #e5564a; }
+.cue-arrow path.under { stroke: #000; }
+.top { background: rgba(14, 9, 9, 0.92); box-shadow: 0 8px 14px -10px #000; }
+.photo { border-radius: 4px; border-color: #e9ddc7; filter: sepia(0.25); }
+/* the card: a 점괘 scroll */
+.card, .poll { border-radius: 4px; background: var(--talisman); color: var(--talisman-ink); box-shadow: 0 0 40px rgba(255, 150, 80, 0.12), 0 14px 30px #000; }
+.card small, .card dt, .poll h3 { color: #8a1d14; }
+.card dl { border-top-color: #8a1d14; }
+.card dl div { border-bottom-color: rgba(138, 29, 20, 0.25); }
+.card .tags span { background: #8a1d14; }
+.poll-chip { background: rgba(59, 13, 11, 0.08); color: var(--talisman-ink); border-color: rgba(59, 13, 11, 0.25); }
+.poll-chip.is-on { background: #8a1d14; color: #f5e9d4; }
+.poll.is-done { background: var(--talisman); }
+.han { font-family: var(--title); color: #c0473c; }
+.how-words p.how-foot.limit { color: #d08a5c; }

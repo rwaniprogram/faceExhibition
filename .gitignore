@@ -1,4 +1,9 @@
-tests/shots_*
-*.y4m
-node_modules/
 .DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.local/
+.deployment-state.json

@@ -1,95 +1,139 @@
-# 함박 관상 클리닉 · 원장 함박
+# 야밤 점집 · 상(相)
 
-> **오늘 진찰할 얼굴은… 바로 당신!**
-> 함박 원장이 카메라로 얼굴 점 478개를 재서 얼굴을 "진찰"하고, 마지막엔 웃긴 "관상 처방전"을 써 줍니다.
+팀의 [Sang](https://github.com/taegyu831/Sang) 프로그램(이음 | IUM)을 그대로 쓰고, 컨셉과 디자인만 공포 오컬트 점집으로 바꾼 버전입니다. 흐름, 측정, 풀이 내용은 Sang과 같습니다.
 
-전시장 화면(1920×1080)에서 바로 돌아가는 웹 프로그램입니다. 설치할 것도, 서버도 없습니다.
+**바로 열기: https://rwaniprogram.github.io/faceExhibition/** (자동으로 `dist/`로 넘어갑니다. 휴대폰 버전은 `dist/m/`)
 
-- **바로 열기:** https://rwaniprogram.github.io/faceExhibition/
-- **카메라 없이 둘러보기:** https://rwaniprogram.github.io/faceExhibition/?sample=1
+## 바꾼 것
 
-## 컨셉
+- `dist/talk/occult.css`: 테마 층. `style.css` 뒤에 읽혀 색, 글꼴, 모양, 움직임만 바꿉니다(촛불, 부적, 점괘 두루마리, 거울). 매운맛은 "깨우기"가 되어 세 번째 눈이 뜹니다.
+- `dist/talk/room.js`, `dist/talk/character.js`: 방 소품과 캐릭터 그림(같은 API, 같은 포즈).
+- `dist/talk/app.js`, `dist/m/app.js`: 화면 문구와 사이사이 대사의 말투. 풀이 문장 자체는 그대로입니다.
+- `dist/m/occult.css`: 휴대폰 버전 테마. `dist/talk/qr-phone.svg`는 이 사이트의 휴대폰 주소로 새로 만들었습니다.
+- 글꼴: Song Myung, Gowun Batang (SIL Open Font License 1.1, `dist/fonts/occult/LICENSE-*.txt`).
+- 이전 "함박 관상 클리닉" 버전은 `clinic-v6` 브랜치에 남아 있습니다.
 
-| | |
-|---|---|
-| 무대 | 밝은 동네 의원 진료실. 왼쪽 진찰 모니터, 오른쪽 책상 뒤 원장님, 위에 간판과 심전도(좋은 장면마다 원장님 심박이 올라감), 아래 진료 안내 |
-| 원장 | **함박 원장**. 올백 머리, 이마 반사경, 동그란 안경, 함박웃음, 흰 가운과 청진기. 책상 뒤에 앉아 고개 끄덕임·갸웃·놀람·윙크로 반응. 말할 때 입이 부드럽게 열렸다 닫힘 |
-| 웃음 포인트 | 관상을 진단처럼: "재물 창고 튼튼!", "첫인상 체온 38.5℃", 복용법 "하루 세 번 활짝 웃기" |
-| 글자 | 말풍선 한 줄은 30자 이하. 진단 메모 하나, 큰 숫자 하나 |
-| 움직임 | 튕기거나 흔들리는 효과 없이, 모든 전환을 같은 감속 곡선으로 0.3~0.6초에 부드럽게 |
-| 마무리 | 백범 김구가 아낀 말, "얼굴 좋은 건 마음 좋은 것만 못하다" |
+## 알아 둘 점
 
-## 진료 순서 (한 사람에 약 2분)
+- 통계 수집과 AI 커플 사진은 Sang의 Vercel 함수(`api/*.mjs`)를 쓰는데, 허용 주소(`ALLOWED_ORIGINS`)에 이 사이트가 없어 지금은 조용히 실패합니다. 커플 사진은 `dist/fallback`의 예비 그림이 나옵니다. 쓰려면 Vercel 프로젝트의 허용 주소에 `https://rwaniprogram.github.io`를 더해야 합니다.
+- `dist/`를 바꾼 뒤에는 `python3 tools/make-sw.py`로 서비스 워커 목록을 다시 만듭니다.
 
-1. **시작 화면** — "진료 접수" 버튼.
-2. **접수** — 성함(안 써도 됨)과 나이대를 물어요.
-3. **얼굴 촬영** — 정면 → 왼쪽 → 오른쪽 → 활짝 웃기. 화면에 큰 글자로 할 일이 떠요.
-4. **정밀 검사** — 사진 위에 얼굴 그물과 측정선이 그려져요.
-5. **진찰 받기** — 나는 어떤 사람? · 재물운 · 연애운 · 첫인상 · 내 전성기. 고를 때마다 큰 스티커와 함께 진단. 몇 개든 고르고 "처방전 받기".
-6. **처방전** — 동물상 진단명, 해시태그 3개, 재물운·연애 궁합·첫인상 체온·전성기, 원장님 처방 한 줄, "완치" 도장. PNG로 저장.
+---
 
-## 원장 캐릭터와 그림 바꾸기
+아래는 Sang 원래 설명입니다.
 
-함박 원장은 이 전시를 위해 새로 그린 SVG 캐릭터입니다(`js/host.js`). 만화·웹툰 등 다른 작품의 캐릭터는 저작권자 허락 없이 넣지 않습니다.
+# 상(相) 역학원 · 관상측정
 
-저작권자에게 허락받은 그림(PNG, 투명 배경, 가슴 위까지)이 있다면 `index.html`에서 `js/host.js`보다 위에 한 줄을 넣으면 그 그림이 원장 자리에 들어갑니다. 숨쉬기·놀람·말하기 움직임은 그대로 붙어요.
+카메라로 얼굴의 비율을 재고, 대중 관상 해설로 부위마다 풀어 주는 졸업 전시용 웹 프로토타입입니다.
 
-```html
-<script>window.HOST_IMAGE = "img/doctor.png";</script>
+**바로 열기: https://taegyu831.github.io/Sang/**
+
+## 관람객이 보는 흐름
+
+1. **시작**: 시작 화면에서 "내 관상 보기"를 누릅니다. 얼굴 비율 숫자를 이름 없이 모은다는 안내가 있습니다.
+2. **묻기**: 책상 너머의 캐릭터가 맞이하고, 나이대, 성별, 이름, 마지막 사진의 연인(또는 안 만들기)을 묻습니다. 이름은 저장하지 않습니다.
+3. **촬영**: 캐릭터의 안내대로 정면, 양옆, 턱 힘, 웃기를 합니다.
+4. **풀이**: 궁금한 질문(성격, 일과 돈, 사랑, 시기, 인연)을 골라 듣습니다.
+5. **마무리**: 언제든 "이제 충분해요"를 누르면 마지막 말이 나오고, 관상 카드가 나옵니다. 앞에서 연인을 고른 사람은 "인연" 풀이 끝에 연인과 찍은 AI 사진 한 장을 봅니다(인연을 묻지 않았으면 마지막 말 앞).
+
+## 주소 옵션
+
+| 주소 | 용도 |
+| --- | --- |
+| `?collect=off` | 통계를 보내지 않음 |
+| `?couple=off` | 마지막 AI 커플 사진을 권하지 않음 |
+| `?strict=0` | 느슨한 촬영 조건 |
+| `?dev=1` | 개발용: S 키로 예시 얼굴, `&scene=menu&sample=1` 바로 가기 |
+| `classic.html` | 이전 화면 |
+| `classic.html?debug=1` | 팀용 측정 패널. 모든 비율, 각도별 기록, CSV 저장 |
+| `classic.html?preview=1` | 카메라 없이 평균 얼굴로 결과 화면 보기 (로컬 `127.0.0.1`에서만) |
+
+## 프로젝트 구성
+
+- `dist/`: 실제 앱. 이 폴더가 그대로 공개 주소에 올라갑니다.
+  - `index.html`, `talk/`: 본 화면 (캐릭터 대화)
+  - `classic.html`, `styles.css`, `app-v3.js`: 이전 화면
+  - `pose.js`: 고개 각도 추정과 정면 환산 (자세 보정)
+  - `features.js`: 정면 좌표에서 계산하는 비율 (눈썹, 눈, 코, 입, 턱 등)
+  - `capture.js`: 쓸 수 있는 프레임만 모으는 연속 측정
+  - `calibration.js`: 비율마다 보통 얼굴의 기준값 (아직 표준 얼굴 기준의 임시값)
+  - `parts.js`, `parts.json`: 부위 카드 규칙, 대중 관상 풀이, 정리 문장, 종합 문구
+  - `debug.js`: `?debug=1` 측정 패널
+  - `fonts/`: IBM Plex Sans KR, IBM Plex Mono, 도장 글자 일부 (모두 SIL Open Font License)
+- `tools/`
+  - `merge_readings.py`: 조사한 풀이를 `parts.json`에 넣는 스크립트 (조사 원본과 출처는 저장소 밖에 보관)
+  - `summaries.json`: 부위별 정리 문장 원본
+- `tests/`: 자세 보정, 규칙, 전체 흐름 검증 페이지와 화면 캡처 도우미
+- `docs/`, `archives/`: 배포 안내와 이전 버전 기록
+
+## 로컬에서 실행
+
+```sh
+python3 -m http.server 8000 --directory dist --bind 127.0.0.1
 ```
 
-## 숫자는 진짜예요
+브라우저에서 http://127.0.0.1:8000 을 엽니다. 테스트는 저장소 최상위에서 서버를 띄운 뒤 `tests/*.test.html`을 엽니다.
 
-- **얼굴 인식:** Google MediaPipe Face Landmarker (얼굴 점 478개, 표정 52가지). 브라우저 안에서만 돌고 영상은 어디에도 보내지 않습니다.
-- **좋은 장면만:** 얼굴 크기·가운데·고개 각도·웃음·입 벌림·눈 감음·조명을 매 장면 검사해서, 통과한 정면 45장을 가중 중앙값으로 합칩니다.
-- **웃는 얼굴:** 무표정과 웃을 때의 입꼬리 차이를 따로 잽니다.
-- **"상위 몇 %":** 부위마다 사람들의 평균과 퍼짐(기준값)과 비교한 실제 순위입니다. 지어낸 숫자는 없어요. 관람객이 동의해 숫자를 보태면 30명부터 기준값이 관람객 분포 쪽으로 조금씩 옮겨 갑니다(사진은 남기지 않음).
-- **첫인상 온도, 전성기, 궁합**은 잰 비율로 계산한 재미용 지표예요. 계산식은 `js/show.js`에 그대로 있습니다.
+## 배포
 
-## 전시장에서 켜기
+`main`에 올리면 GitHub Actions가 `dist`를 GitHub Pages에 배포합니다. 1~2분 뒤 공개 주소에 반영됩니다. 진행 상황은 저장소의 Actions 탭에서 볼 수 있습니다.
 
-1. 크롬(또는 엣지)으로 위 주소를 열고 카메라를 허락합니다.
-2. `F11`로 전체 화면. 16:9 화면이 가장 잘 맞습니다.
-3. 카메라는 화면 위 가운데, 관람객 얼굴 높이에. 얼굴 앞쪽이 밝고 고르면 가장 정확해요.
+## 디자인 협업
 
-인터넷이 없는 곳이면 저장소를 내려받아 폴더 안에서 `python3 -m http.server 8000`을 켜고 `http://localhost:8000`을 열면 됩니다. 인식 모델과 글꼴이 모두 저장소 안에 있어요.
+[Figma 작업 파일](https://www.figma.com/design/zzQuyeeS0rzyvR8pGNAG61?node-id=8-6601)
 
-| 키 | 하는 일 |
-|---|---|
-| 화면 터치 · `Space` · `Enter` | 다음 말 |
-| `1`~`9` | 고르기 |
-| `S` (촬영 중) | 예시 얼굴로 진행 |
-| `M` | 원장님 목소리 켜고 끄기 |
-| `D` | 측정값 보기(운영자용) |
-| `Esc` | 처음으로 |
-| `Shift` + `N` | 관람객 기준값 내보내기(JSON) |
+이 결과는 관상에서 이렇게들 풀이해 왔다는 이야기를 얼굴의 상대 비율에 연결한 것이며, 성격, 능력, 미래에 대한 과학적 진단이 아닙니다.
 
-주소 옵션: `?sample=1` 카메라 없이 · `?voice=1` 목소리 켜고 시작 · `?gpu=1` 그래픽카드로 인식 · `?cdn=1` 인식 모델을 인터넷에서 · `?norms=base` 관람객 보정 끄기
+## Measurement extras (2026-11-17)
 
-## 개인정보
+- The relaxed capture counts the right, front and left head turns equally (`StableCapture.estimate`).
+- After it, two short posed shots follow: jaw clenched, then a small smile (`dist/capture.js`, `PoseCompare`). Their difference from the relaxed face gives `jawFlex` and `smileLift`, told in `dist/extras.js`. The thresholds there are guesses until visitors are recorded with `?debug=1`.
+- The iris is used as a ruler (`faceWidthMm` and the other `*Mm` values in `dist/features.js`).
+- One frame of the clench shot goes through MediaPipe's hair segmenter (`dist/hair.js`); the top third then starts at the hairline (`upperThirdHair`, centre 33 is a guess). If the model does not load, or a fringe covers the forehead, the mesh based top third stays.
 
-- 사진과 영상은 **저장하지도, 보내지도 않습니다.** 처음으로 돌아가면 모두 지워집니다.
-- "숫자만 기부"를 누른 경우에만 비율 숫자(사진 아님)가 이 컴퓨터 브라우저에 남습니다.
-- 인터넷의 얼굴 사진을 동의 없이 모아 학습하지 않습니다. 기준값을 더 다듬을 때는 동의와 이용 허락이 있는 자료만 씁니다.
-- 관상은 전통문화예요. 과학적 진단이 아니라 웃고 즐기는 전시입니다.
+## Portraits of the imagined 인연 (2026-11-19)
 
-## 폴더 구성
+- The first screen asks the visitor's gender. The imagined 인연 is the opposite (fixed for now, `partnerOf` in `dist/portrait.js`).
+- Only the two bonds in the reading are drawn: 잘 맞는 인연 and 조심할 인연, one picture each.
+- `portraitPrompt({ pole, kind, gender })` builds the prompt from the kind of person (`MOOD` per pole), the face features (`featureWords`, same parameters as `avatar.js`) and the role (`ROLE`: fit is warm, clash is cooler). `LOOK` and `AGE` at the top of `portrait.js` change every picture.
+- The browser never holds the API key. It posts `{prompt}` to a relay, which adds the key:
+  - local: `export OPENAI_API_KEY=sk-...` then `python3 tools/portrait-proxy.py`, open the app (served from 127.0.0.1:8001) with `?portrait=http://127.0.0.1:8787`
+  - public: `tools/portrait-worker.js` as a Cloudflare Worker with secret `OPENAI_API_KEY`, then `?portrait=https://<worker>.workers.dev`
+  - Since 2026-11-19 the default is the Vercel function (`DEFAULT_ENDPOINT` in `portrait.js`), so a plain link makes photos. `?portrait=off` turns photos off (remembered), `?portrait=default` goes back to the default.
+- Model (tries gpt-image-2, then 1.5, then 1), size and quality are fixed on the relay side (`IMAGE_MODEL`, comma list, `IMAGE_SIZE`, `IMAGE_QUALITY`), so the page cannot ask for more.
 
-```
-index.html          화면 틀
-css/style.css       디자인
-js/show.js          진료 대본, 부위별 한마디, 진찰 풀이 (말은 여기서 고치면 됩니다)
-js/content.js       측정 항목, 기준값, 동물상·삼정 바탕
-js/engine.js        측정과 계산
-js/host.js          함박 원장 (SVG, 표정과 몸짓, HOST_IMAGE 자리)
-js/app.js           카메라, 진료 흐름, 효과음, 처방전
-vendor/             MediaPipe, html2canvas, 글꼴
-tests/              node tests/engine.test.js · node tests/e2e.js
-```
+### Vercel function for the portraits (2026-11-19)
 
-## 사용한 것과 라이선스
+- `api/portrait.mjs` + `vercel.json`: the page posts `{spec: {pole, kind, gender, age}}` and the function builds the prompt itself from `dist/portrait.js` (so the address cannot be used to draw anything else). It checks the origin, allows 40 requests per 10 minutes per address, tries gpt-image-2, then 1.5, then 1, and returns `{image}`.
+- The site stays on GitHub Pages. The Vercel project is made from this repository and only serves `/api/portrait`. `OPENAI_API_KEY` goes in the Vercel project settings, never in the repo.
+- `dist/package.json` (`{"type": "module"}`) lets the function import the browser modules.
+- The function logic is tested with a fake OpenAI (`/tmp/fn.test.mjs` during development); it has not been called on Vercel yet.
 
-- MediaPipe Tasks Vision 0.10.14 · Face Landmarker 모델 — Apache License 2.0 (Google)
-- html2canvas 1.4.1 — MIT (Niklas von Hertzen)
-- 글꼴 Jua, Gowun Dodum — SIL Open Font License 1.1 (각 폴더의 LICENSE)
-- 함박 원장 캐릭터, 효과음(WebAudio로 직접 합성), 모든 문장은 이 전시를 위해 새로 만든 것입니다.
+### Engine served from the site (2026-11-19)
+
+- `dist/vendor/mediapipe/` holds MediaPipe tasks-vision 1.1.1 (`vision_bundle.mjs`, `wasm/vision_wasm_internal.{js,wasm}`) and `face_landmarker.task` (about 17.8 MB in total). `app-v3.js` loads them from the site, so measuring no longer needs a public CDN. The files are unchanged copies and should not be changed often: every change adds the full size to the git history.
+- Only the SIMD wasm build is included. Browsers without WebAssembly SIMD (before Chrome 91, Safari 16.4) would need `vision_wasm_nosimd_internal.*` as well.
+- The hair model (`?hair=1`, off by default) is still fetched from Google's storage.
+- `.vercelignore` keeps `dist/vendor` out of the Vercel upload.
+
+### Spare portraits (2026-11-19)
+
+- `dist/fallback/` holds 32 portraits made ahead of time (20s only: 16 per gender, `<fit|clash>-<pole or even>-<female|male>.jpg`, 640 px, about 70 KB each). `tools/make-fallback.py` makes the missing ones through the Vercel function.
+- If the live picture takes longer than 30 s or fails (offline, rate limit, API error), the page shows the matching spare portrait, whatever age the visitor chose. If no file matches, the line drawing stays.
+
+## 휴대폰판 (dist/m)
+
+시작 화면의 QR로 열리는 세로 스크롤 화면이다. 주소: https://taegyu831.github.io/Sang/m/
+질문, 촬영, 풀이, 마지막 한마디, 카드까지 휴대폰 한 대로 끝난다. 커플 사진은 없다(장당 비용이 들고 주소를 아는 누구나 요청할 수 있게 되기 때문).
+측정과 풀이는 전시 화면과 같은 코드를 쓴다. QR 그림은 `dist/talk/qr-phone.svg`이며 주소가 바뀌면 다시 만들어야 한다.
+개발용: `?collect=off`, `?sample=1`(카메라 없이 예시 얼굴).
+
+## "어떻게 재나요?" 설명
+
+시작 화면 맨 아래의 움직이는 화살표를 누르거나, 아래로 두 번 스크롤(또는 ↓ 두 번)하면 열린다. 열리면 일반 홈페이지처럼 한 장의 긴 페이지를 자유롭게 스크롤하며, 그림과 글이 스크롤에 맞춰 만들어지고 깊이마다 다른 속도로 움직인다. 첫 스크롤은 안내만 띄우고, 3.5초 안에 한 번 더 내려야 들어간다. 맨 위에서 다시 위로 스크롤, Esc, 오른쪽 위 버튼으로 돌아온다. 휴대폰판은 시작 화면 아래로 그냥 내리면 나온다.
+글과 그림은 `dist/talk/how.js`, 큰 화면의 동작은 `dist/talk/how-view.js`, 한 장짜리 긴 페이지의 구성과 스크롤 연동은 `dist/talk/how-page.js`(휴대폰도 같이 씀). **측정, 기준값, 풀이 방식이 바뀌면 how.js의 설명도 함께 고친다**(점 478개, 19개 항목, 기준값 7명, 네 갈래 성향, 첫 문장은 두드러진 두 부위, 풀이를 만들 때 생성형 AI를 부르지 않는다는 설명(점 찾기는 MediaPipe, 생성형 AI는 연인 사진뿐), 저장 항목).
+
+## 새 체험 Slack 알림
+
+`api/measure.mjs`는 측정값을 저장한 뒤 Vercel 환경 변수 `SLACK_WEBHOOK_URL`(Slack Incoming Webhook 주소)이 있으면 그 채널에 알린다. 보내는 것은 시각, 나이대, 성별, 컴퓨터/휴대폰, 신뢰도, 사용 장면 수, 오늘과 누적 건수이며 **얼굴 비율 수치는 보내지 않는다**. 알림이 실패해도 저장에는 영향이 없다. 주소는 비밀번호와 같으므로 저장소에 적지 않고, 바꾸거나 처음 넣은 뒤에는 다시 배포해야 적용된다. 알림을 끄려면 환경 변수를 지우고 다시 배포한다.
+
