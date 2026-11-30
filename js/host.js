@@ -1,144 +1,149 @@
-// 오대박: 얼굴 홈쇼핑 LIVE의 쇼호스트. 이 전시를 위해 새로 그린 오리지널 캐릭터입니다.
-// 하늘로 솟은 올림머리, 말린 콧수염, 분홍 스팽글 재킷, 노란 물방울 나비넥타이, 흰 장갑, 손에는 마이크.
+// 진행자 캐릭터: 관상 박사. 이 전시를 위해 새로 그린 오리지널 캐릭터입니다.
+// 넘긴 올백 머리, 이마의 진찰용 반사경, 동그란 안경, 이를 다 드러낸 함박웃음과 깊은 웃음 주름,
+// 흰 가운 속 흰 셔츠와 분홍 넥타이, 목에 건 청진기. 가슴 위까지만 보이고, 주먹 하나가 화면 아래에서 올라옵니다.
 //
-// 포즈  idle(마이크 들고 서 있기) · point(왼쪽 화면을 가리킴) · cheer(두 팔 번쩍) · shock(깜짝)
-//       think(턱 괴기) · wink(윙크 + 엄지 척)
-// 동작  talk(true/false) 입 움직임 · look(x, y) 눈동자 · 자동 깜빡임
+// 포즈  idle(함박웃음) · point(주먹 불끈) · cheer(주먹 번쩍 + 웃음) · shock(깜짝) · think(갸웃) · wink(윙크)
+// 동작  talk(true/false) 입 움직임 · look(x, y) 눈동자와 고개 · 자동 깜빡임
+//
+// 저작권자에게 허락받은 그림을 쓰려면 index.html에서 window.HOST_IMAGE = "그림 파일 주소"를 정하세요.
+// 그러면 이 그림 대신 그 그림이 같은 움직임(숨쉬기, 깜짝 흔들림, 말할 때 들썩임)으로 나옵니다.
 (function (root) {
   "use strict";
-  const OUT = "#1a1446";
-  const arm = (cls, d, hand) => `<g class="${cls}"><path d="${d}" stroke="${OUT}" stroke-width="60" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#ff2e88" stroke-width="44" fill="none" stroke-linecap="round"/>${hand}</g>`;
-  const glove = (x, y, extra = "") => `<g transform="translate(${x} ${y})">${extra}<circle r="27" fill="#fff" stroke="${OUT}" stroke-width="7"/></g>`;
-  const finger = (x, y, ang) => glove(x, y, `<rect x="-6" y="-46" width="16" height="40" rx="8" fill="#fff" stroke="${OUT}" stroke-width="6" transform="rotate(${ang})"/>`);
-  const mic = (x, y, ang) => `<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-10" y="-70" width="20" height="74" rx="8" fill="#2b2b33" stroke="${OUT}" stroke-width="6"/><circle cy="-86" r="24" fill="#cfd6e4" stroke="${OUT}" stroke-width="6"/><path d="M-16 -94 H16 M-18 -84 H18 M-16 -74 H16" stroke="#8b93a7" stroke-width="3"/><rect x="-14" y="-52" width="28" height="12" rx="3" fill="#ffe14d" stroke="${OUT}" stroke-width="4"/></g>`;
+  const OUT = "#1d1a2e"; const SKIN = "#eeb08a"; const SKIN_D = "#d38d66"; const HAIR = "#17151f";
 
   const SVG = `
-<svg class="host" viewBox="0 0 500 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="쇼호스트 오대박">
-  <defs>
-    <pattern id="hsSeq" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4" fill="#fff" opacity=".35"/><circle cx="17" cy="16" r="3" fill="#ffd1e6" opacity=".5"/></pattern>
-    <pattern id="hsDot" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="4.5" fill="#ff2e88"/></pattern>
-  </defs>
+<svg class="host" viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="관상 박사">
   <g class="hs-all">
-  <!-- 몸 -->
   <g class="hs-body">
-    <path d="M70 720 C72 590 140 490 250 482 C360 490 428 590 430 720 Z" fill="#ff2e88" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
-    <path d="M70 720 C72 590 140 490 250 482 C360 490 428 590 430 720 Z" fill="url(#hsSeq)"/>
-    <path d="M205 486 L250 600 L295 486 Z" fill="#fff" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M205 486 L250 600 L226 720 L170 720 L160 560 Z" fill="#ffe14d" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M295 486 L250 600 L274 720 L330 720 L340 560 Z" fill="#ffe14d" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-    <circle cx="250" cy="640" r="9" fill="${OUT}"/><circle cx="250" cy="690" r="9" fill="${OUT}"/>
-    <path d="M330 600 h44 v14 h-44 z" fill="#fff" stroke="${OUT}" stroke-width="5"/>
+    <path d="M40 760 C50 640 140 572 300 562 C460 572 550 640 560 760 Z" fill="#f5f6fb" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M232 566 L300 690 L368 566 Z" fill="#fff" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M232 566 L300 690 L262 760 L196 760 L168 610 Z" fill="#e7e9f3" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M368 566 L300 690 L338 760 L404 760 L432 610 Z" fill="#e7e9f3" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M286 588 L314 588 L326 624 L300 742 L274 624 Z" fill="#ff8fb3" stroke="${OUT}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M282 570 L318 570 L314 592 L286 592 Z" fill="#f06b98" stroke="${OUT}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M232 566 L266 600 L282 568 M368 566 L334 600 L318 568" fill="#fff" stroke="${OUT}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M214 566 C196 640 236 702 300 704 C364 702 404 640 386 566" stroke="#3b3f52" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <circle cx="300" cy="712" r="20" fill="#c9d0de" stroke="${OUT}" stroke-width="6"/><circle cx="300" cy="712" r="8" fill="#8e97ab"/>
+    <rect x="392" y="640" width="96" height="40" rx="8" fill="#fff" stroke="${OUT}" stroke-width="5"/>
+    <text x="440" y="668" text-anchor="middle" font-size="24" fill="${OUT}" font-family="'Black Han Sans', sans-serif">원장</text>
   </g>
-  <!-- 머리 -->
-  <g transform="translate(0 38)"><g class="hs-head">
-    <ellipse cx="112" cy="262" rx="26" ry="38" fill="#ffc8a2" stroke="${OUT}" stroke-width="8"/>
-    <ellipse cx="388" cy="262" rx="26" ry="38" fill="#ffc8a2" stroke="${OUT}" stroke-width="8"/>
-    <path d="M230 400 L270 400 L276 486 L224 486 Z" fill="#f2ad86" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M118 236 C118 140 176 104 250 104 C324 104 382 140 382 236 C382 340 330 412 250 414 C170 412 118 340 118 236 Z" fill="#ffc8a2" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
-    <!-- 올림머리 -->
-    <path class="hs-hair" d="M116 238 C96 150 120 70 196 40 C230 10 300 -6 352 22 C398 46 396 92 360 100 C392 120 398 176 384 238 C372 190 350 160 318 150 C262 136 196 140 160 160 C136 176 124 204 116 238 Z" fill="#1d1640" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M196 62 C240 30 300 22 340 40" stroke="#7c6cff" stroke-width="12" fill="none" stroke-linecap="round"/>
-    <path d="M214 92 C250 74 290 70 326 80" stroke="#b7adff" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M124 210 L132 268 M376 210 L368 268" stroke="#1d1640" stroke-width="16" stroke-linecap="round"/>
-    <!-- 볼 -->
-    <ellipse cx="168" cy="318" rx="26" ry="16" fill="#ff7aa8" opacity=".55"/>
-    <ellipse cx="332" cy="318" rx="26" ry="16" fill="#ff7aa8" opacity=".55"/>
-    <!-- 눈썹 -->
+  <path d="M248 470 L352 470 L360 572 L240 572 Z" fill="${SKIN_D}" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
+  <g class="hs-head">
+    <ellipse cx="164" cy="300" rx="25" ry="42" fill="${SKIN}" stroke="${OUT}" stroke-width="8"/>
+    <ellipse cx="436" cy="300" rx="25" ry="42" fill="${SKIN}" stroke="${OUT}" stroke-width="8"/>
+    <path d="M160 284 Q172 300 162 320 M440 284 Q428 300 438 320" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M172 250 C172 150 232 104 300 104 C368 104 428 150 428 250 L432 330 C432 424 382 500 300 506 C218 500 168 424 168 330 Z" fill="${SKIN}" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M178 352 C190 430 236 482 300 488 C350 484 386 456 408 414 C380 446 346 462 300 464 C246 462 200 420 178 352 Z" fill="${SKIN_D}" opacity=".45"/>
+    <path d="M170 250 C150 144 210 70 300 64 C392 70 452 144 430 250 C424 196 408 166 378 150 C338 132 262 132 222 150 C192 166 176 196 170 250 Z" fill="${HAIR}" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M222 92 C258 78 300 76 336 84 M206 116 C250 100 320 98 380 114 M236 136 C270 126 330 126 362 136" stroke="#5a5470" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M250 80 C280 72 320 72 348 80" stroke="#9c97b5" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M174 236 L178 290 M426 236 L422 290" stroke="${HAIR}" stroke-width="14" stroke-linecap="round"/>
+    <path d="M176 190 C230 160 370 160 424 190" stroke="#3b3f52" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <g class="hs-mirror"><circle cx="300" cy="168" r="38" fill="#dfe5f0" stroke="${OUT}" stroke-width="7"/><circle cx="300" cy="168" r="27" fill="#f6f9ff"/><circle cx="300" cy="168" r="8" fill="#3b3f52"/><path d="M280 150 Q290 142 302 142" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    <path d="M238 214 Q270 206 300 212 Q330 206 362 214" stroke="${SKIN_D}" stroke-width="5" fill="none" stroke-linecap="round"/>
     <g class="hs-brows">
-      <path class="hs-brow-l" d="M156 202 Q186 180 220 196" stroke="${OUT}" stroke-width="15" fill="none" stroke-linecap="round"/>
-      <path class="hs-brow-r" d="M280 196 Q314 180 344 202" stroke="${OUT}" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path class="hs-brow-l" d="M200 232 Q236 210 272 226" stroke="${HAIR}" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path class="hs-brow-r" d="M328 226 Q364 210 400 232" stroke="${HAIR}" stroke-width="17" fill="none" stroke-linecap="round"/>
     </g>
-    <!-- 눈 -->
+    <g class="hs-eyes hs-eyes-happy"><path d="M214 278 Q240 254 266 278 M334 278 Q360 254 386 278" stroke="${OUT}" stroke-width="10" fill="none" stroke-linecap="round"/></g>
     <g class="hs-eyes hs-eyes-open">
-      <ellipse cx="190" cy="248" rx="30" ry="34" fill="#fff" stroke="${OUT}" stroke-width="7"/>
-      <ellipse cx="310" cy="248" rx="30" ry="34" fill="#fff" stroke="${OUT}" stroke-width="7"/>
-      <g class="hs-pupils"><circle cx="192" cy="252" r="14" fill="${OUT}"/><circle cx="312" cy="252" r="14" fill="${OUT}"/><circle cx="197" cy="246" r="5" fill="#fff"/><circle cx="317" cy="246" r="5" fill="#fff"/></g>
-      <g class="hs-lids"><rect x="156" y="210" width="70" height="0" fill="#ffc8a2"/><rect x="276" y="210" width="70" height="0" fill="#ffc8a2"/></g>
+      <ellipse class="hs-eyeball" cx="240" cy="274" rx="20" ry="18" fill="#fff" stroke="${OUT}" stroke-width="6"/><ellipse class="hs-eyeball" cx="360" cy="274" rx="20" ry="18" fill="#fff" stroke="${OUT}" stroke-width="6"/>
+      <g class="hs-pupils"><circle cx="242" cy="276" r="9" fill="${OUT}"/><circle cx="362" cy="276" r="9" fill="${OUT}"/><circle cx="245" cy="272" r="3" fill="#fff"/><circle cx="365" cy="272" r="3" fill="#fff"/></g>
     </g>
-    <g class="hs-eyes hs-eyes-happy"><path d="M160 256 Q190 220 220 256 M280 256 Q310 220 340 256" stroke="${OUT}" stroke-width="12" fill="none" stroke-linecap="round"/></g>
-    <g class="hs-eyes hs-eyes-shock">
-      <circle cx="190" cy="246" r="38" fill="#fff" stroke="${OUT}" stroke-width="7"/><circle cx="310" cy="246" r="38" fill="#fff" stroke="${OUT}" stroke-width="7"/>
-      <circle cx="190" cy="248" r="8" fill="${OUT}"/><circle cx="310" cy="248" r="8" fill="${OUT}"/>
-    </g>
+    <g class="hs-eyes hs-eyes-shock"><circle cx="240" cy="272" r="27" fill="#fff" stroke="${OUT}" stroke-width="6"/><circle cx="360" cy="272" r="27" fill="#fff" stroke="${OUT}" stroke-width="6"/><circle cx="240" cy="274" r="6" fill="${OUT}"/><circle cx="360" cy="274" r="6" fill="${OUT}"/></g>
     <g class="hs-eyes hs-eyes-wink">
-      <ellipse cx="190" cy="248" rx="30" ry="34" fill="#fff" stroke="${OUT}" stroke-width="7"/><circle cx="194" cy="252" r="14" fill="${OUT}"/><circle cx="199" cy="246" r="5" fill="#fff"/>
-      <path d="M282 252 Q310 236 340 252 M286 236 L274 222 M308 230 L308 214" stroke="${OUT}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M214 278 Q240 254 266 278" stroke="${OUT}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <ellipse cx="360" cy="274" rx="20" ry="18" fill="#fff" stroke="${OUT}" stroke-width="6"/><circle cx="362" cy="276" r="9" fill="${OUT}"/><circle cx="365" cy="272" r="3" fill="#fff"/>
     </g>
-    <!-- 코, 콧수염 -->
-    <path d="M238 268 Q228 300 236 312 Q250 322 264 312 Q272 300 262 268" fill="#f7a57f" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-    <path class="hs-stache" d="M250 326 C232 312 196 314 184 334 C176 348 160 344 158 330 C156 356 196 362 216 346 C232 336 244 336 250 340 C256 336 268 336 284 346 C304 362 344 356 342 330 C340 344 324 348 316 334 C304 314 268 312 250 326 Z" fill="#1d1640" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>
-    <!-- 입 -->
-    <g class="hs-mouth hs-mouth-grin"><path d="M196 352 Q250 352 304 352 Q298 404 250 406 Q202 404 196 352 Z" fill="#7a0f3b" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/><path d="M204 354 H296 L292 368 H208 Z" fill="#fff"/><path d="M222 394 Q250 380 278 394 Q266 404 250 404 Q234 404 222 394 Z" fill="#ff6f91"/></g>
-    <g class="hs-mouth hs-mouth-open"><ellipse cx="250" cy="372" rx="40" ry="30" fill="#7a0f3b" stroke="${OUT}" stroke-width="8"/><path d="M222 352 H278 L274 362 H226 Z" fill="#fff"/><ellipse cx="250" cy="388" rx="20" ry="10" fill="#ff6f91"/></g>
-    <g class="hs-mouth hs-mouth-o"><ellipse cx="250" cy="378" rx="22" ry="30" fill="#7a0f3b" stroke="${OUT}" stroke-width="8"/></g>
-    <g class="hs-mouth hs-mouth-smile"><path d="M206 358 Q250 392 294 358" stroke="${OUT}" stroke-width="10" fill="none" stroke-linecap="round"/></g>
-    <!-- 땀, 반짝이 -->
-    <path class="hs-sweat" d="M392 168 Q408 196 396 210 Q380 214 380 198 Q382 186 392 168 Z" fill="#7fd8ff" stroke="${OUT}" stroke-width="5"/>
-  </g></g>
-    <g class="hs-bow">
-      <path d="M250 500 L180 466 L176 540 Z" fill="#ffe14d" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M250 500 L320 466 L324 540 Z" fill="#ffe14d" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M250 500 L180 466 L176 540 Z M250 500 L320 466 L324 540 Z" fill="url(#hsDot)"/>
-      <rect x="234" y="484" width="32" height="32" rx="9" fill="#ffe14d" stroke="${OUT}" stroke-width="7"/>
+    <path d="M188 268 L172 262 M188 280 L170 282 M190 292 L176 300 M412 268 L428 262 M412 280 L430 282 M410 292 L424 300" stroke="${SKIN_D}" stroke-width="5" stroke-linecap="round"/>
+    <g class="hs-glasses" fill="none" stroke="${OUT}" stroke-width="7">
+      <circle cx="240" cy="272" r="40" fill="rgba(200,230,255,.18)"/><circle cx="360" cy="272" r="40" fill="rgba(200,230,255,.18)"/>
+      <path d="M280 268 Q300 256 320 268 M200 264 L172 254 M400 264 L428 254"/>
+      <path d="M216 246 Q226 238 238 238 M336 246 Q346 238 358 238" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
     </g>
-  <!-- 왼팔 (화면 왼쪽) -->
-  ${arm("hs-l hs-l-down", "M150 520 Q112 600 128 668", glove(128, 676))}
-  ${arm("hs-l hs-l-point", "M150 520 Q96 500 38 452", finger(30, 446, -58))}
-  ${arm("hs-l hs-l-up", "M150 520 Q104 420 118 318", glove(118, 306))}
-  ${arm("hs-l hs-l-chin", "M150 520 Q170 500 210 458", glove(214, 452))}
-  ${arm("hs-l hs-l-thumb", "M150 520 Q86 540 92 450", finger(92, 440, 0))}
-  ${arm("hs-l hs-l-cheek", "M150 520 Q112 480 150 418", glove(152, 410))}
-  <!-- 오른팔 (마이크) -->
-  ${arm("hs-r hs-r-mic", "M350 520 Q410 510 356 484", mic(352, 476, -14) + glove(354, 482))}
-  ${arm("hs-r hs-r-up", "M350 520 Q404 420 392 320", mic(392, 312, 10) + glove(392, 318))}
-  ${arm("hs-r hs-r-cheek", "M350 520 Q388 480 350 418", glove(348, 410))}
+    <path d="M292 272 Q284 326 266 344 Q284 362 300 356 Q316 362 334 344 Q316 326 308 272" fill="${SKIN}" stroke="${OUT}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M280 346 Q288 352 292 346 M308 346 Q312 352 320 346" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path class="hs-folds" d="M258 340 Q222 372 230 420 M342 340 Q378 372 370 420" stroke="${SKIN_D}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="200" cy="350" rx="26" ry="14" fill="#f07f86" opacity=".35"/><ellipse cx="400" cy="350" rx="26" ry="14" fill="#f07f86" opacity=".35"/>
+    <g class="hs-mouth hs-mouth-grin">
+      <path d="M220 384 Q300 410 380 384 Q368 456 300 462 Q232 456 220 384 Z" fill="#5a1426" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M228 390 Q300 414 372 390 L366 420 Q300 436 234 420 Z" fill="#fff"/>
+      <path d="M250 398 L252 426 M272 404 L273 430 M300 407 L300 432 M328 404 L327 430 M350 398 L348 426" stroke="#c9c2c9" stroke-width="3"/>
+      <path d="M244 438 Q300 452 356 438 L348 452 Q300 462 252 452 Z" fill="#fff"/>
+      <path d="M270 442 L270 456 M300 447 L300 460 M330 442 L330 456" stroke="#c9c2c9" stroke-width="3"/>
+    </g>
+    <g class="hs-mouth hs-mouth-open">
+      <path d="M224 384 Q300 406 376 384 Q370 484 300 492 Q230 484 224 384 Z" fill="#5a1426" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M232 390 Q300 410 368 390 L362 416 Q300 430 238 416 Z" fill="#fff"/>
+      <path d="M256 398 L258 422 M300 405 L300 428 M344 398 L342 422" stroke="#c9c2c9" stroke-width="3"/>
+      <ellipse cx="300" cy="468" rx="40" ry="16" fill="#e8607a"/>
+    </g>
+    <g class="hs-mouth hs-mouth-o"><ellipse cx="300" cy="430" rx="30" ry="38" fill="#5a1426" stroke="${OUT}" stroke-width="8"/><ellipse cx="300" cy="450" rx="16" ry="9" fill="#e8607a"/></g>
+    <g class="hs-mouth hs-mouth-smirk"><path d="M236 418 Q300 444 366 404" stroke="${OUT}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M362 396 L374 410" stroke="${OUT}" stroke-width="7" stroke-linecap="round"/></g>
+    <path d="M290 482 Q300 490 310 482" stroke="${SKIN_D}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path class="hs-sweat" d="M440 176 Q458 206 446 222 Q428 226 428 208 Q430 194 440 176 Z" fill="#8fdcff" stroke="${OUT}" stroke-width="5"/>
+  </g>
+  <g class="hs-fist">
+    <path d="M70 760 L92 640 L202 640 L218 760 Z" fill="#f5f6fb" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M86 650 L208 650" stroke="${OUT}" stroke-width="7"/>
+    <path d="M78 560 C74 520 100 498 136 500 C176 500 214 506 222 548 C228 588 210 640 150 646 C104 648 82 612 78 560 Z" fill="${SKIN}" stroke="${OUT}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M110 506 L112 540 M146 502 L146 538 M182 506 L180 540 M86 560 C110 548 170 552 214 562" stroke="${OUT}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M196 566 C214 576 214 604 192 612" stroke="${OUT}" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </g>
   <g class="hs-sparkle" fill="#ffe14d" stroke="${OUT}" stroke-width="5" stroke-linejoin="round">
-    <path d="M60 150 l10 -28 l10 28 l28 10 l-28 10 l-10 28 l-10 -28 l-28 -10 z"/>
-    <path d="M440 110 l7 -20 l7 20 l20 7 l-20 7 l-7 20 l-7 -20 l-20 -7 z"/>
-    <path d="M452 320 l6 -16 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 z"/>
+    <path d="M60 210 l10 -28 l10 28 l28 10 l-28 10 l-10 28 l-10 -28 l-28 -10 z"/>
+    <path d="M520 130 l8 -22 l8 22 l22 8 l-22 8 l-8 22 l-8 -22 l-22 -8 z"/>
+    <path d="M536 380 l6 -16 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 z"/>
   </g>
   </g>
 </svg>`;
 
   const CSS = `
-.host { width: 100%; height: 100%; overflow: visible; }
-.host .hs-all { transform-origin: 250px 720px; animation: hs-bob 2.4s ease-in-out infinite; }
-.host .hs-head { transform-origin: 250px 420px; transition: transform .25s; }
-.host .hs-brows path { transition: transform .2s; transform-box: fill-box; transform-origin: center; }
-.host .hs-pupils { transform: translate(calc(var(--lx, 0) * 12px), calc(var(--ly, 0) * 8px)); transition: transform .15s; }
-.host .hs-l, .host .hs-r, .host .hs-eyes, .host .hs-mouth, .host .hs-sweat, .host .hs-sparkle { display: none; }
-.host .hs-l-down, .host .hs-r-mic, .host .hs-eyes-open, .host .hs-mouth-grin { display: inline; }
-.host.is-blink .hs-eyes-open ellipse { transform: scaleY(.1); transform-box: fill-box; transform-origin: center; }
+.host { width: 100%; height: 100%; overflow: hidden; }
+.host .hs-all { transform-origin: 300px 760px; animation: hs-breathe 3.2s ease-in-out infinite; }
+.host .hs-head { transform-origin: 300px 500px; transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4px)) rotate(calc(var(--lx, 0) * 2.5deg)); transition: transform .45s cubic-bezier(.4,.1,.3,1); }
+.host .hs-brows path { transition: transform .3s ease; transform-box: fill-box; transform-origin: center; }
+.host .hs-pupils { transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4px)); transition: transform .2s; }
+.host .hs-fist { opacity: 0; transform: translateY(380px) rotate(8deg); transform-origin: 150px 700px; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .2s; }
+.host[data-pose="point"] .hs-fist, .host[data-pose="cheer"] .hs-fist, .host[data-pose="wink"] .hs-fist { opacity: 1; }
+.host .hs-glasses, .host .hs-mirror { transition: transform .3s; }
+.host .hs-eyes, .host .hs-mouth, .host .hs-sweat, .host .hs-sparkle { display: none; }
+.host .hs-eyes-happy, .host .hs-mouth-grin { display: inline; }
+.host.is-blink .hs-eyeball { transform: scaleY(.1); transform-box: fill-box; transform-origin: center; }
 .host.is-blink .hs-pupils { opacity: 0; }
-/* 말하기 */
 .host[data-mouth] .hs-mouth { display: none !important; }
-.host[data-mouth="open"] .hs-mouth-open, .host[data-mouth="grin"] .hs-mouth-grin, .host[data-mouth="o"] .hs-mouth-o, .host[data-mouth="smile"] .hs-mouth-smile { display: inline !important; }
-/* 포즈 */
-.host[data-pose="point"] .hs-l-down { display: none; } .host[data-pose="point"] .hs-l-point { display: inline; }
-.host[data-pose="point"] .hs-head { transform: rotate(-6deg); }
-.host[data-pose="point"] .hs-brow-l { transform: translateY(-8px) rotate(-6deg); }
-.host[data-pose="cheer"] .hs-l-down, .host[data-pose="cheer"] .hs-r-mic, .host[data-pose="cheer"] .hs-eyes-open { display: none; }
-.host[data-pose="cheer"] .hs-l-up, .host[data-pose="cheer"] .hs-r-up, .host[data-pose="cheer"] .hs-eyes-happy, .host[data-pose="cheer"] .hs-sparkle { display: inline; }
-.host[data-pose="cheer"] .hs-all { animation: hs-jump .5s ease-in-out infinite alternate; }
+.host[data-mouth="open"] .hs-mouth-open, .host[data-mouth="grin"] .hs-mouth-grin { display: inline !important; }
+.host[data-pose="idle"] .hs-head { animation: hs-nod 4s ease-in-out infinite; }
+.host[data-pose="point"] .hs-fist { transform: translateY(0) rotate(-4deg); }
+.host[data-pose="point"] .hs-brow-l { transform: translateY(-6px) rotate(-5deg); } .host[data-pose="point"] .hs-brow-r { transform: translateY(-6px) rotate(5deg); }
+.host[data-pose="cheer"] .hs-fist { transform: translate(10px, -70px) rotate(-10deg); animation: hs-pump .6s ease-in-out .45s 2; }
+.host[data-pose="cheer"] .hs-sparkle { display: inline; animation: hs-twinkle 1s ease-in-out infinite; }
 .host[data-pose="cheer"] .hs-brows path { transform: translateY(-10px); }
-.host[data-pose="shock"] .hs-l-down, .host[data-pose="shock"] .hs-r-mic, .host[data-pose="shock"] .hs-eyes-open { display: none; }
-.host[data-pose="shock"] .hs-l-cheek, .host[data-pose="shock"] .hs-r-cheek, .host[data-pose="shock"] .hs-eyes-shock, .host[data-pose="shock"] .hs-sweat { display: inline; }
+.host[data-pose="shock"] .hs-eyes-happy { display: none; } .host[data-pose="shock"] .hs-eyes-shock, .host[data-pose="shock"] .hs-sweat { display: inline; }
 .host[data-pose="shock"]:not([data-mouth]) .hs-mouth-grin { display: none; } .host[data-pose="shock"]:not([data-mouth]) .hs-mouth-o { display: inline; }
-.host[data-pose="shock"] .hs-brows path { transform: translateY(-22px); }
-.host[data-pose="shock"] .hs-all { animation: hs-shake .12s linear 6; }
-.host[data-pose="think"] .hs-l-down { display: none; } .host[data-pose="think"] .hs-l-chin { display: inline; }
-.host[data-pose="think"] .hs-head { transform: rotate(7deg); }
-.host[data-pose="think"] .hs-brow-l { transform: translateY(8px) rotate(8deg); } .host[data-pose="think"] .hs-brow-r { transform: translateY(-8px); }
-.host[data-pose="think"]:not([data-mouth]) .hs-mouth-grin { display: none; } .host[data-pose="think"]:not([data-mouth]) .hs-mouth-smile { display: inline; }
-.host[data-pose="think"] .hs-pupils { transform: translate(10px, -10px); }
-.host[data-pose="wink"] .hs-l-down, .host[data-pose="wink"] .hs-eyes-open { display: none; }
-.host[data-pose="wink"] .hs-l-thumb, .host[data-pose="wink"] .hs-eyes-wink, .host[data-pose="wink"] .hs-sparkle { display: inline; }
-.host[data-pose="wink"] .hs-head { transform: rotate(-5deg); }
-.hop .host .hs-all { animation: hs-hop .35s cubic-bezier(.3,1.6,.5,1); }
-@keyframes hs-bob { 50% { transform: translateY(6px) scaleY(.99); } }
-@keyframes hs-jump { from { transform: translateY(0); } to { transform: translateY(-22px); } }
-@keyframes hs-hop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-26px) scale(1.03, .97); } 100% { transform: none; } }
-@keyframes hs-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.host[data-pose="shock"] .hs-brows path { transform: translateY(-20px); }
+.host[data-pose="shock"] .hs-glasses { transform: translateY(-14px); }
+.host[data-pose="shock"] .hs-mirror { transform: translateY(-10px); }
+.host[data-pose="shock"] .hs-all { animation: hs-jolt .5s ease-out; }
+.host[data-pose="think"] .hs-eyes-happy { display: none; } .host[data-pose="think"] .hs-eyes-open { display: inline; }
+.host[data-pose="think"]:not([data-mouth]) .hs-mouth-grin { display: none; } .host[data-pose="think"]:not([data-mouth]) .hs-mouth-smirk { display: inline; }
+.host[data-pose="think"] .hs-head { transform: rotate(-6deg); }
+.host[data-pose="think"] .hs-brow-r { transform: translateY(-12px) rotate(8deg); } .host[data-pose="think"] .hs-brow-l { transform: translateY(4px); }
+.host[data-pose="think"] .hs-pupils { transform: translate(8px, -6px); }
+.host[data-pose="wink"] .hs-eyes-happy { display: none; } .host[data-pose="wink"] .hs-eyes-wink, .host[data-pose="wink"] .hs-sparkle { display: inline; }
+.host[data-pose="wink"] .hs-head { transform: rotate(5deg); }
+.host[data-pose="wink"] .hs-fist { transform: translateY(30px) rotate(-2deg); }
+.hop .host .hs-all { animation: hs-hop .5s cubic-bezier(.3,1.5,.5,1); }
+@keyframes hs-breathe { 50% { transform: translateY(5px) scale(1.005, .995); } }
+@keyframes hs-nod { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(1.5deg) translateY(2px); } 60% { transform: rotate(-1.5deg); } }
+@keyframes hs-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-12px); } 100% { transform: none; } }
+@keyframes hs-pump { 50% { transform: translate(10px, -40px) rotate(-6deg); } }
+@keyframes hs-jolt { 0% { transform: none; } 20% { transform: translateY(-18px) scale(1.02); } 45% { transform: translateX(-6px); } 65% { transform: translateX(6px); } 100% { transform: none; } }
+@keyframes hs-twinkle { 50% { opacity: .4; } }
+.host-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; animation: hs-breathe 3.2s ease-in-out infinite; }
+.host-img[data-pose="shock"] { animation: hs-jolt .5s ease-out; }
+.host-img.talking { animation: hs-talk .22s ease-in-out infinite alternate; }
+@keyframes hs-talk { to { transform: translateY(-4px) scale(1.01); } }
 `;
   const POSES = ["idle", "point", "cheer", "shock", "think", "wink"];
 
@@ -146,26 +151,27 @@
     if (!document.getElementById("host-css")) { const st = document.createElement("style"); st.id = "host-css"; st.textContent = CSS; document.head.append(st); }
     const wrap = document.createElement("div");
     wrap.className = "host-wrap";
-    wrap.innerHTML = SVG;
-    const svg = wrap.firstElementChild;
-    svg.dataset.pose = "idle";
+    if (root.HOST_IMAGE) { const img = document.createElement("img"); img.className = "host-img"; img.src = root.HOST_IMAGE; img.alt = "진행자"; wrap.append(img); } else wrap.innerHTML = SVG;
+    const el = wrap.firstElementChild;
+    el.dataset.pose = "idle";
     let mouthTimer = null; let blinkTimer = null;
-    const blink = () => { blinkTimer = setTimeout(() => { svg.classList.add("is-blink"); setTimeout(() => svg.classList.remove("is-blink"), 120); blink(); }, 1800 + Math.random() * 3000); };
+    const blink = () => { blinkTimer = setTimeout(() => { el.classList.add("is-blink"); setTimeout(() => el.classList.remove("is-blink"), 120); blink(); }, 2200 + Math.random() * 3000); };
     blink();
     return {
       el: wrap,
       pose(name) {
-        if (!POSES.includes(name) || svg.dataset.pose === name) return;
-        svg.dataset.pose = name;
+        if (!POSES.includes(name) || el.dataset.pose === name) return;
+        el.dataset.pose = name;
         wrap.classList.remove("hop"); void wrap.offsetWidth; wrap.classList.add("hop");
       },
       talk(on) {
         clearInterval(mouthTimer);
-        if (on) { let i = 0; mouthTimer = setInterval(() => { i += 1; svg.dataset.mouth = ["open", "grin", "open", "o", "grin"][i % 5]; }, 110); } else delete svg.dataset.mouth;
+        el.classList.toggle("talking", !!on);
+        if (on) { let i = 0; mouthTimer = setInterval(() => { i += 1; el.dataset.mouth = i % 2 ? "open" : "grin"; }, 130); } else delete el.dataset.mouth;
       },
       look(x, y = 0) {
-        svg.style.setProperty("--lx", Math.max(-1, Math.min(1, x || 0)).toFixed(3));
-        svg.style.setProperty("--ly", Math.max(-1, Math.min(1, y || 0)).toFixed(3));
+        el.style.setProperty("--lx", Math.max(-1, Math.min(1, x || 0)).toFixed(3));
+        el.style.setProperty("--ly", Math.max(-1, Math.min(1, y || 0)).toFixed(3));
       },
       destroy() { clearInterval(mouthTimer); clearTimeout(blinkTimer); },
     };

@@ -1,7 +1,7 @@
-// 오대박의 얼굴 홈쇼핑 LIVE · 화면과 흐름
+// 함박 관상 클리닉 · 화면과 흐름
 //
-//   start(시작 화면) → hello(인사, 이름·연식 묻기) → shoot(정면 → 왼쪽 → 오른쪽 → 활짝 웃기)
-//   → ponder(상품 검수) → menu(궁금한 걸 골라서 → read 풀이, 여러 번) → "주문 마감!" → closing → card(정품 보증서)
+//   start(시작 화면) → hello(접수: 이름·나이대) → shoot(정면 → 왼쪽 → 오른쪽 → 활짝 웃기)
+//   → ponder(정밀 검사) → menu(궁금한 걸 골라서 → read 진찰, 여러 번) → "처방전 받기" → closing → card(관상 처방전)
 //
 // 카메라와 얼굴 인식은 처음 한 번 켜서 계속 돌리고(eye), 각 장면은 eye가 주는 최신 프레임을 받아 씁니다.
 // 얼굴 사진과 측정값은 이 브라우저 안에서만 쓰고 어디로도 보내지 않습니다.
@@ -26,17 +26,17 @@
 
   const orderNum = h("b", "", "0");
   const topbar = h("header", "topbar",
-    h("div", "logo", h("span", "live", "LIVE"), h("b", "", "얼굴홈쇼핑"), h("small", "", `with ${S.HOST}`)),
-    h("div", "orders", "실시간 주문", orderNum, "건"));
+    h("div", "logo", h("span", "live", "진료 중"), h("b", "", S.CLINIC), h("small", "", `원장 ${S.HOST.replace(" 원장", "")}`)),
+    h("div", "orders", "❤ 원장님 두근두근", orderNum, "bpm"));
 
   const video = h("video", ""); video.muted = true; video.playsInline = true; video.autoplay = true;
   const live = h("canvas", "live-mesh");
   const photo = h("canvas", "photo"); photo.width = 1000; photo.height = 1000;
-  const cue = h("div", "cue"); const label = h("div", "label", "상품 촬영"); const bar = h("div", "bar"); const flash = h("div", "flash");
+  const cue = h("div", "cue"); const label = h("div", "label", "얼굴 촬영"); const bar = h("div", "bar"); const flash = h("div", "flash");
   const shots = h("div", "shots", ...["정면", "왼쪽", "오른쪽", "웃기"].map((n) => h("span", "", n)));
   const hud = h("div", "hud");
   const msg = h("div", "msg", "카메라 준비 중…");
-  const tv = h("section", "tv", video, live, photo, h("div", "oval"), h("div", "scan"), label, h("div", "onair", "ON AIR"), cue, shots, bar, flash, hud, msg);
+  const tv = h("section", "tv", video, live, photo, h("div", "oval"), h("div", "scan"), label, h("div", "onair", "REC"), cue, shots, bar, flash, hud, msg);
 
   const sticker = h("div", "sticker", h("div", "ic"), h("div", "tx"));
   const hostZone = h("div", "host-zone", host.el);
@@ -49,7 +49,7 @@
   const debug = h("pre", "debug-panel");
   const confetti = h("canvas", "confetti"); confetti.width = 1920; confetti.height = 1080;
   const tickerRun = h("div", "run", ...[...S.SCRIPT.ticker, ...S.SCRIPT.ticker].map((t) => h("span", "", t)));
-  const ticker = h("div", "ticker", h("b", "", "주문 폭주"), tickerRun);
+  const ticker = h("div", "ticker", h("b", "", "진료 안내"), tickerRun);
 
   const startBtn = h("button", "choice go", S.SCRIPT.start);
   const floats = S.SCRIPT.floats.map((w, i) => { const f = h("span", "float", w); const spot = [[92, 18], [114, 34], [94, 56], [116, 66], [98, 84], [72, 60]][i]; f.style.cssText = `left:${spot[0]}rem;top:${spot[1]}rem;--r:${i % 2 ? -5 : 5}deg;animation-delay:${i * 0.5}s`; return f; });
@@ -91,7 +91,7 @@
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   }
-  /** 오대박이 한마디. hold: 다 쓴 뒤 머무는 시간(ms), null이면 다음 말까지 그대로 둠. */
+  /** 원장님 한마디. hold: 다 쓴 뒤 머무는 시간(ms), null이면 다음 말까지 그대로 둠. */
   async function say(ctx, line, { hold, pose } = {}) {
     line = fill(line);
     const whole = strip(line);
@@ -153,10 +153,10 @@
   }
   const pad = (n) => String(n).padStart(4, "0");
 
-  // ---------- 실시간 주문 숫자 (방송 분위기용 장식) ----------
-  let orders = 12000 + Math.floor(Math.random() * 3000);
-  function addOrders(n) { orders += n; orderNum.textContent = orders.toLocaleString("ko-KR"); orderNum.classList.remove("bump"); void orderNum.offsetWidth; orderNum.classList.add("bump"); }
-  addOrders(0); setInterval(() => addOrders(1 + Math.floor(Math.random() * 4)), 1800);
+  // ---------- 원장님 두근두근 (재미용 장식: 좋은 장면마다 원장님 심박이 오르고 천천히 내려옴) ----------
+  let orders = 72;
+  function heartUp(n) { orders = Math.min(180, orders + Math.max(1, Math.round(n / 25))); orderNum.textContent = String(orders); orderNum.classList.remove("bump"); void orderNum.offsetWidth; orderNum.classList.add("bump"); }
+  orderNum.textContent = "72"; setInterval(() => { if (orders > 72) { orders -= 1; orderNum.textContent = String(orders); } }, 700);
 
   // ---------- 소리 (WebAudio로 직접 만든 짧은 효과음) ----------
   const sound = (() => {
@@ -252,7 +252,7 @@
     visitor = fresh();
     tv.classList.remove("frozen", "shooting", "good", "scanning"); setCue(""); hideSticker(); bubble.classList.remove("on");
     host.pose("cheer");
-    startBtn.onclick = () => { if (ctx.alive()) { sound.unlock(); sound.kaching(); hello(); } };
+    startBtn.onclick = () => { if (ctx.alive()) { sound.unlock(); sound.ding(); hello(); } };
     keys = (k) => { if (k === "Enter" || k === " ") startBtn.click(); };
   }
 
@@ -260,8 +260,8 @@
   async function hello() {
     const ctx = enter("hello");
     visitor.no = nextNo();
-    label.textContent = `상품번호 ${pad(visitor.no)}`;
-    boom("두둥!", 40, 30); sound.drum();
+    label.textContent = `환자번호 ${pad(visitor.no)}`;
+    boom("어서 와요!", 30, 30); sound.drum();
     if (!(await say(ctx, S.SCRIPT.hello[0], { pose: "cheer", hold: 1400 }))) return;
     if (!(await say(ctx, S.SCRIPT.hello[1], { pose: "point" }))) return;
     if (!(await say(ctx, S.SCRIPT.notice, { pose: "wink", hold: 1600 }))) return;
@@ -314,7 +314,7 @@
       setCue(step.cue); sound.ding();
       say(ctx, step.say, { hold: null, pose: order[i] === "smile" ? "cheer" : "point" });
     };
-    const nice = () => { boom(pick(S.SCRIPT.nice), 18 + Math.random() * 30, 20 + Math.random() * 20); sound.shutter(); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); addOrders(30 + Math.floor(Math.random() * 60)); };
+    const nice = () => { boom(pick(S.SCRIPT.nice), 18 + Math.random() * 30, 20 + Math.random() * 20); sound.shutter(); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); heartUp(30 + Math.floor(Math.random() * 60)); };
     const trouble = (code) => {
       if (!code) { troubleAt = 0; if (shown) { shown = null; setCue(S.SCRIPT.shoot[order[phase]].cue); say(ctx, S.SCRIPT.shoot[order[phase]].say, { hold: null, pose: "point" }); } return; }
       troubleAt ||= performance.now();
@@ -519,7 +519,7 @@
     const ctx = enter("ponder");
     visitor.reading = E.readFace(visitor.values);
     renderDebug();
-    label.textContent = `상품번호 ${pad(visitor.no)} · 검수 중`;
+    label.textContent = `환자번호 ${pad(visitor.no)} · 검사 중`;
     tv.classList.add("scanning");
     const L = S.SCRIPT.ponder;
     onTv(() => {}, 1600, { mesh: (t) => t, dim: 0.3 });
@@ -529,7 +529,7 @@
     if (!(await say(ctx, L[1], { pose: "think", hold: 600 }))) return;
     for (const key of ["faceRatio", "eyeSize", "noseWidth", "mouthFace"]) {
       if (!(await onTv(drawLines(key), 650, { mesh: 0.6, dim: 0.3 }))) return;
-      sound.blip(); addOrders(20);
+      sound.blip(); heartUp(20);
       if (!(await ctx.wait(250))) return;
     }
     if (!(await say(ctx, L[2], { pose: "think", hold: 500 }))) return;
@@ -537,7 +537,7 @@
     onTv(() => {}, 300, { mesh: 0, dim: 0 });
     sound.boing(); boom("헉!", 112, 22);
     if (!(await say(ctx, L[3], { pose: "shock", hold: 700 }))) return;
-    sound.kaching(); addOrders(300); party(1800);
+    sound.kaching(); heartUp(300); party(1800);
     if (!(await say(ctx, L[4], { pose: "cheer", hold: 900 }))) return;
     menu(true);
   }
@@ -546,12 +546,12 @@
   async function menu(first = false) {
     const ctx = enter("menu");
     hideSticker();
-    label.textContent = `상품번호 ${pad(visitor.no)}`;
+    label.textContent = `환자번호 ${pad(visitor.no)}`;
     onTv(() => {}, 200, { mesh: 0, dim: 0 });
     const left = S.TOPICS.filter((t) => !visitor.heard.includes(t.id));
     if (!left.length) return closing();
     say(ctx, first ? S.SCRIPT.menuFirst(visitor.name || "고객") : pick(S.SCRIPT.menuMore), { hold: null, pose: "point" });
-    const options = [...left.map((t) => ({ label: t.label, icon: t.icon, value: t.id })), ...(visitor.heard.length ? [{ label: S.SCRIPT.enough, icon: "🔔", value: "end", cls: "hot" }] : [])];
+    const options = [...left.map((t) => ({ label: t.label, icon: t.icon, value: t.id })), ...(visitor.heard.length ? [{ label: S.SCRIPT.enough, icon: "📋", value: "end", cls: "hot" }] : [])];
     const id = await choose(ctx, options, { idle: T.menuIdle, fallback: options.length - 1 });
     if (!ctx.alive()) return;
     if (id === "end") return closing();
@@ -565,11 +565,11 @@
     const t = S.topic(r, id, { age: visitor.age, used: visitor.used });
     visitor.heard.push(id); if (t.key) visitor.used.push(t.key);
     sound.drum();
-    if (!(await say(ctx, `${S.TOPICS.find((x) => x.id === id).label}! 들어갑니다!`, { pose: "think", hold: 500 }))) return;
+    if (!(await say(ctx, `${S.TOPICS.find((x) => x.id === id).label} 진찰!`, { pose: "think", hold: 500 }))) return;
     if (t.key) await onTv(drawLines(t.key), 1100, { dim: 0.2 });
     if (!ctx.alive()) return;
-    showSticker(t.sticker[0], t.sticker[1]); sound.kaching(); addOrders(150 + Math.floor(Math.random() * 200));
-    boom(pick(["대박!", "완판각!", "오!", "캬!"]), 20 + Math.random() * 30, 18);
+    showSticker(t.sticker[0], t.sticker[1]); sound.kaching(); heartUp(150 + Math.floor(Math.random() * 200));
+    boom(pick(["오호!", "이야!", "대박!", "건강!"]), 20 + Math.random() * 30, 18);
     for (const [i, line] of t.lines.entries()) if (!(await say(ctx, line, { pose: i === 0 ? t.pose : pick(["point", "wink", "cheer"]) }))) return;
     menu();
   }
@@ -579,8 +579,8 @@
     const ctx = enter("closing");
     hideSticker();
     const L = S.SCRIPT.closing;
-    sound.tada(); party(3200); addOrders(999);
-    boom("완판!", 30, 28);
+    sound.tada(); party(3200); heartUp(999);
+    boom("완치!", 30, 28);
     if (!(await say(ctx, L[0], { pose: "cheer", hold: 1200 }))) return;
     if (!(await say(ctx, L[1], { pose: "think" }))) return;
     if (!(await say(ctx, L[2], { pose: "wink" }))) return;
@@ -589,7 +589,7 @@
     showCard();
   }
 
-  // ---------- 8. 정품 보증서 ----------
+  // ---------- 8. 관상 처방전 ----------
   async function showCard() {
     const ctx = enter("card");
     const r = visitor.reading;
@@ -597,18 +597,18 @@
     const thumb = h("canvas", ""); thumb.width = 400; thumb.height = 400;
     drawShot(thumb.getContext("2d"), visitor.shot, cropOf(visitor.shot, 400), { dim: 0 });
     const date = new Date().toLocaleDateString("ko-KR");
-    const stamp = h("div", "stamp", "정품");
+    const stamp = h("div", "stamp", "완치");
     const product = h("div", "product", h("span", "ic", c.icon), c.product);
     card.replaceChildren(
       h("header", "", h("b", "", S.SCRIPT.cardTitle), h("span", "", `${date} · No.${pad(visitor.no)}`)),
-      h("div", "hero", thumb, h("div", "", h("span", "limited", `한정판 1개 · ${visitor.name || "비밀 상품"}`), product, h("div", "tags", c.tags.join(" ")))),
+      h("div", "hero", thumb, h("div", "", h("span", "limited", `환자 · ${visitor.name || "익명"} · ${visitor.age ? `${visitor.age}대` : ""}`), product, h("div", "tags", c.tags.join(" ")))),
       h("div", "specs", ...c.specs.map(([k, v]) => h("div", "spec", h("small", "", k), h("b", "", v)))),
-      h("div", "bottom", h("div", "price", h("s", "", S.SCRIPT.priceWhy), h("b", "", S.SCRIPT.price)), h("div", "barcode", h("i", ""), `FACE-${pad(visitor.no)}-${(visitor.values.faceRatio * 10 | 0)}`)),
+      h("div", "bottom", h("div", "price", h("s", "", S.SCRIPT.priceWhy), h("b", "", S.SCRIPT.price)), h("div", "rx", h("small", "", "원장님 처방"), c.rx)),
       h("div", "foot", S.SCRIPT.cardFoot), stamp);
     setTimeout(() => { stamp.classList.add("on"); sound.shutter(); }, 700);
     say(ctx, S.SCRIPT.bye, { hold: null, pose: "wink" });
     const options = [{ label: S.SCRIPT.save, icon: "💾", value: "save", cls: "primary" }, { label: S.SCRIPT.again, icon: "🔁", value: "again" }];
-    if (visitor.shot?.image && !visitor.shared) options.push({ label: "숫자만 기부 (사진 X)", icon: "📊", value: "share" });
+    if (visitor.shot?.image && !visitor.shared) options.push({ label: "숫자만 기부", icon: "📊", value: "share" });
     for (;;) {
       const v = await choose(ctx, options, { idle: T.cardIdle, fallback: 1 });
       if (!ctx.alive()) return;
@@ -621,8 +621,8 @@
     if (typeof html2canvas !== "function") return showToast("저장 기능을 못 불러왔어요. 휴대폰으로 찍어 가세요!");
     try {
       const canvas = await html2canvas(card, { backgroundColor: null, scale: 2 });
-      const a = document.createElement("a"); a.download = `얼굴보증서_${pad(visitor.no)}.png`; a.href = canvas.toDataURL("image/png"); a.click();
-      showToast("보증서를 저장했어요!");
+      const a = document.createElement("a"); a.download = `관상처방전_${pad(visitor.no)}.png`; a.href = canvas.toDataURL("image/png"); a.click();
+      showToast("처방전을 저장했어요!");
     } catch (e) { console.error(e); showToast("저장하지 못했어요. 휴대폰으로 찍어 가세요!"); }
   }
 
