@@ -1,4 +1,4 @@
-// 대길 관상 감정소 · 측정과 해석 엔진 (카메라 없이 테스트할 수 있는 순수 함수들)
+// 얼굴 홈쇼핑 · 측정과 해석 엔진 (카메라 없이 테스트할 수 있는 순수 함수들)
 //
 //  1. getPoints      MediaPipe 478점 중 필요한 점을 픽셀 좌표로
 //  2. poseOf         고개 각도(좌우 돌림, 위아래, 기울기)를 추정해 쓸 수 있는 프레임만 거름
@@ -261,47 +261,6 @@
     return { values, parts, leaning, top, form, stop, type, keywords };
   }
 
-  const HIGHLOW = new Set(["symmetry", "mouthLift", "eyeTilt", "smileLift"]);
-
-  /** 부위 하나를 말하는 대사: 생김새 두 문장 + 숫자 근거 한 문장 */
-  function featureLines(p) {
-    const f = C.FEATURES[p.key];
-    const shown = p.key === "symmetry" ? p.value.toFixed(0) + "점" : p.shown;
-    const typical = p.key === "symmetry" ? f.center.toFixed(0) + "점" : p.typical;
-    let said = f.spoken.replace("{v}", shown);
-    // "~의 19.5%" → "~의 19.5%예요" / "기울어 있어" → "기울어 있어요"
-    said = /(있어|올라가)$/.test(said) ? `${said}요` : `${said}${copula(p.key)}`;
-    const rank = `${said}. 보통 사람은 ${typical}쯤이라, 백 명 중 ⟦${p.rank}번째⟧로 ${HIGHLOW.has(p.key) ? (p.dir === "high" ? "높은" : "낮은") : (p.dir === "high" ? "큰" : "작은")} 편이에요.`;
-    return [p.body.say[0], rank, p.body.say[1]];
-  }
-
-  /** 질문 하나 더: 대사 몇 문장과 감정서에 적을 한 줄 */
-  function answer(r, id) {
-    const L = [];
-    let note = "";
-    if (id === "work") {
-      const p = r.leaning.find((x) => x.body.work);
-      const nose = r.parts.find((x) => x.key === "noseWidth");
-      L.push(`일로 보면 ${r.type.say}`);
-      if (p) L.push(`${p.body.name}${josa(p.body.name, "을", "를")} 보니 ⟦${p.body.work}⟧에서 빛나요.`);
-      if (nose) L.push(nose.dir === "high" ? "재물 창고인 코가 넉넉해서, ⟦버는 것보다 지키는 데 강해요⟧." : nose.dir === "low" ? "코가 날렵해서 ⟦쓰는 기준만 세우면⟧ 돈이 차곡차곡 쌓여요." : "코가 보통 크기라 ⟦번 만큼 꾸준히⟧ 모이는 흐름이에요.");
-      note = p ? `${p.body.work}에서 빛남` : "내 방식이 통하는 자리에서 빛남";
-    } else if (id === "love") {
-      const p = r.leaning.find((x) => x.body.love);
-      L.push(`사람 사이에서는 ⟦${r.type.trait}⟧ 사람이에요.`);
-      if (p) L.push(`${p.body.name}${josa(p.body.name, "을", "를")} 보면, 사랑할 때도 ⟦${p.body.love}⟧.`);
-      if (r.form) { const helper = C.OHAENG[C.OHAENG[r.form.id].gen]; L.push(`오행으로 보면 손님을 살려 주는 짝은 ⟦${helper.name}⟧, ${helper.look}이에요.`); note = `${helper.name} 얼굴과 서로 살려 주는 궁합`; }
-      else note = r.type.trait + " 사람";
-    } else {
-      L.push(r.type.time);
-      if (r.stop) L.push(r.stop.time);
-      const later = r.leaning.find((x) => ["jawCheek", "chinWidth", "philtrumLower"].includes(x.key));
-      if (later) L.push(`${later.body.name}${josa(later.body.name, "이", "가")} 있으니 ⟦${later.dir === "high" ? "뒤로 갈수록 든든해져요" : "빠르게 기회를 잡을 때 풀려요"}⟧.`);
-      note = r.stop ? r.stop.time : r.type.time;
-    }
-    return { lines: L, note };
-  }
-
   /** 받침에 맞는 조사 */
   function josa(word, withFinal, without) {
     const w = String(word).replace(/[⟦⟧\s)'"]+$/g, "");
@@ -366,7 +325,7 @@
     return Object.fromEntries(Object.entries(named).map(([k, q]) => [k, { x: q.x * w, y: q.y * h, z: q.z * w }]));
   }
 
-  const api = { LM, CAPTURE, getPoints, poseOf, levelPoints, measure, assess, pool, weightedMedian, zOf, phi, readParts, ohaengOf, sanjeongOf, typeOf, readFace, featureLines, answer, josa, fill, fmt, sampleLandmarks, pointsFromNamed };
+  const api = { LM, CAPTURE, getPoints, poseOf, levelPoints, measure, assess, pool, weightedMedian, zOf, phi, readParts, ohaengOf, sanjeongOf, typeOf, readFace, josa, fill, fmt, sampleLandmarks, pointsFromNamed };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DG = Object.assign(root.DG || {}, { engine: api });
 })(typeof window !== "undefined" ? window : globalThis);

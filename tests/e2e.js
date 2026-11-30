@@ -24,7 +24,7 @@ const mode = process.argv[2] || 'sample';
   const t0 = Date.now();
   await pg.waitForTimeout(3000);
   await pg.screenshot({ path: `${dir}/00_boot.png` });
-  await pg.keyboard.press('Enter');
+  await pg.$eval('.start .go', (b) => b.click());
   while (Date.now() - t0 < 240000) {
     const sc = await pg.$eval('#stage', (e) => e.dataset.scene);
     if (sc !== last) {
@@ -32,21 +32,21 @@ const mode = process.argv[2] || 'sample';
       await pg.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}_${sc}.png` });
       console.log(((Date.now() - t0) / 1000) | 0, 's scene', sc);
     }
-    if (++ticks % 6 === 0 && (sc === 'read' || sc === 'closing' || sc === 'capture' || sc === 'measure')) {
+    if (++ticks % 6 === 0 && ['read','closing','shoot','ponder','hello'].includes(sc)) {
       await pg.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}_${sc}_x.png` });
     }
     const choices = await pg.$$('.choices button');
-    if (choices.length) {
+    if (choices.length && sc !== 'card') {
       await pg.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}_choices.png` });
-      await choices[0].click();
+      await choices[0].evaluate((b) => b.click());
     }
-    if (sc === 'done') {
+    if (sc === 'card') {
       await pg.waitForTimeout(2500);
       await pg.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}_done2.png` });
-      console.log('CERT', await pg.evaluate(() => { const c = document.querySelector('.cert'); return [c.scrollHeight, c.clientHeight, c.innerText]; }));
+      console.log('CERT', await pg.evaluate(() => { const c = document.querySelector('.card'); return [c.scrollHeight, c.clientHeight, c.innerText]; }));
       break;
     }
-    if (sc !== 'capture') await pg.keyboard.press('Space');
+    if (sc !== 'shoot') await pg.keyboard.press('Space');
     await pg.waitForTimeout(700);
   }
   const txt = await pg.$eval('#stage', (e) => e.innerText.slice(0, 4000)).catch(() => '');
