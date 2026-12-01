@@ -544,10 +544,11 @@ async function read(id) {
     let hurry = false;
     skip = () => { hurry = true; };
     for (let spent = 0; spent < READ.gesture && !hurry; spent += 80) if (!(await ctx.wait(80))) return;
-    master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "focus");
-    master.talk(true); // the words on the page are what it says
+    master.pose("write"); // it writes what it says
+    master.talk(true);
     if (!(await write(ctx, line, READ.write, () => hurry, i === lines.length - 1))) return;
     master.talk(false);
+    master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "focus");
     if (!(await say(ctx, line, { hold: READ.after + strip(line).length * READ.stay, type: 0 }))) return;
   }
   const left = TOPICS.some((t) => !visitor.heard.includes(t.id));
