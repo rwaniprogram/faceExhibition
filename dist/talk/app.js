@@ -14,7 +14,7 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createActor as createCharacter } from "./actor.js";
+import { createActor as createCharacter } from "./door.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
@@ -23,6 +23,8 @@ import { ROOM } from "./room.js";
 import { sajuOf, HOURS } from "./saju.js";
 import { sajuLines, pillarText, sajuTag } from "./saju-lines.js";
 
+// ARTIFICIAL: how the words come out (ms): one word every `step`, longer after a comma, a full stop, "...".
+const WORD = { step: 120, comma: 160, stop: 260, dots: 420 };
 // ARTIFICIAL: timings (ms).
 const T = { type: 20, after: 450, perChar: 30, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1200 };
 
@@ -35,21 +37,21 @@ const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; 
 const FEEDBACK_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_FEEDBACK_ENDPOINT; // the survey
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
-const READ = { gesture: 300, write: 12, type: 18, after: 350, stay: 25, guard: 1200 }; // quicker since 2026-11-30
+const READ = { gesture: 300, write: 105, type: 18, after: 450, stay: 22, guard: 1200 }; // write: ms per word on the page (월하, 2026-12-01)
 // where a press anywhere on the page goes on, as the keys do (not where a picture or the card is being photographed)
 const CLICK_ON = ["notice", "ask", "shoot", "read", "end"];
 const NAME_MAX = 10;
 const isNext = (k) => [" ", "Enter", "ArrowDown", "ArrowRight"].includes(k); // "go on"
 // ARTIFICIAL: wordings of the small talk around the readings; one is drawn each time.
 const CHAT = {
-  look: ["어디 보자...", "가까이... 더 가까이.", "흐음... 천천히 들여다볼게요.", "가만히 있어요. 다 보여요."],
-  first: [(p) => `흐음... ${josa(p, "이", "가")} 먼저 보이네요.`, (p) => `먼저 ${josa(p, "이", "가")} 보여요.`, (p) => `${p}에 자꾸 눈이 가요...`],
-  second: [(p) => `그리고 ${p}도요.`, (p) => `${p}도 봐 둘게요.`, (p) => `${josa(p, "은", "는")} 또 이렇군요.`],
-  third: [(p) => `호오... ${p}까지.`, (p) => `마지막으로 ${p}.`, (p) => `${p}... 재미있네요.`],
-  ready: ["다 읽었어요... 이제 들려줄게요.", "됐어요. 점괘가 나왔어요.", "촛불이 흔들리네요. 말해 줄게요."],
-  ask: [(n) => `${n}님... 무엇이 제일 궁금해서 찾아왔나요?`, (n) => `${n}님, 어떤 것부터 볼까요?`, (n) => `${n}님, 먼저 듣고 싶은 걸 골라 주세요.`],
-  more: ["아직 남은 게 있나요?", "더 듣고 싶나요...?", "이번엔 무엇을 꺼내 볼까요?"],
-  good: ["그걸 묻는군요...", "그게 궁금했군요.", "흐음... 어디 볼까요.", "좋아요. 그걸 꺼내 볼게요."],
+  look: ["어디 보자...", "가까이... 조금 더 가까이.", "흐음... 천천히 들여다보겠소.", "가만히 있으시오. 다 보이오."],
+  first: [(p) => `흐음... ${josa(p, "이", "가")} 먼저 보이는구려.`, (p) => `먼저 ${josa(p, "이", "가")} 눈에 들어오오.`, (p) => `${p}에 자꾸 눈이 가오...`],
+  second: [(p) => `그리고 ${p}도.`, (p) => `${p}도 보아 두겠소.`, (p) => `${josa(p, "은", "는")} 또 이렇구려.`],
+  third: [(p) => `호오... ${p}까지.`, (p) => `마지막으로 ${p}.`, (p) => `${p}... 묘하구려.`],
+  ready: ["다 읽었소... 이제 들려주겠소.", "되었소. 점괘가 나왔소.", "촛불이 흔들리는구려... 말해 주겠소."],
+  ask: [(n) => `${n}... 무엇이 가장 궁금해 여기까지 왔소?`, (n) => `${n}, 무엇부터 보겠소?`, (n) => `${n}, 먼저 듣고 싶은 것을 고르시오.`],
+  more: ["아직 남은 것이 있소?", "더 듣고 싶소...?", "이번엔 무엇을 꺼내 보겠소?"],
+  good: ["그것을 묻는구려...", "그것이 궁금했구려.", "흐음... 어디 보겠소.", "좋소. 그것을 꺼내 보겠소."],
 };
 const SAMPLE_NAME = "홍길동"; // only for the ?dev=1 shortcuts
 const COUPLE_ENDPOINT = coupleEndpoint(params);
@@ -94,23 +96,20 @@ function build() {
   const dots = h("div", "dots", ...["정면", "왼쪽", "오른쪽", "웃기"].map((n) => h("span", "", n)));
   const mirror = h("div", "mirror", h("div", "glass", video, h("div", "oval"), cue.node), dots);
   const card = h("div", "card");
-  const enough = button("enough", () => ending(), "이제 충분해요");
+  const enough = button("enough", () => ending(), "이제 충분하오");
   const table = h("div", "table");
-  const promise = h("p", "promise", "얼굴 사진과 영상은 저장되지 않아요 · 비율 숫자와 촬영 상태는 이름 없이 모아요");
+  const promise = h("p", "promise", "얼굴 사진과 영상은 남기지 않소 · 비율 숫자와 촬영 상태만 이름 없이 모으오");
   // The start screen covers the whole window until the button is pressed.
-  // A QR code in its corner opens the phone version (dist/m); the picture is in talk/qr-phone.svg.
-  const floaters = ["성격", "재물", "전성기", "첫인상", "연애", "인연"].map((w, i) => h("span", `float f${i}`, w));
-  const title = h("h1", "", h("span", "", "얼굴을"), h("span", "mark", "보여 다오"));
-  const code = h("img", ""); code.src = new URL("./qr-phone.svg", import.meta.url).href; code.alt = "휴대폰 버전 QR 코드";
-  const phone = h("div", "to-phone", code, h("p", "", h("b", "", "모바일로"), h("span", "", "카메라로 QR을 찍어 보세요")));
+  const floaters = ["性 格", "財 物", "時 運", "緣 分", "命", "福"].map((w, i) => h("span", `float f${i}`, w));
+  const title = h("h1", "", h("span", "", "당신의 미래를"), h("span", "mark", "보여드립니다"));
   // the grandfather waves from above the title, so that the start screen is not bare
   host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
   toggle = button("taste", () => setHot(!mood.hot), "");
   toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-label", "깨우기");
   toggle.append(h("span", "", "달래기"), h("i", ""), h("span", "", "깨우기"));
-  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), toggle, ...floaters, h("div", "cover-mid", h("div", "peeker", host.el), title, button("cta", () => notice(), "점 보러 들어가기")), phone);
+  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), toggle, ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "들어가기")));
   // shown for a moment on an empty page, between the start screen and the first question
-  const notes = h("div", "notice", ...["촛불 하나 탈 동안, 약 3분", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
+  const notes = h("div", "notice", ...["촛불 하나 탈 동안이오 · 약 3분", "얼굴 사진은 남기지 않소", "얼굴 비율 숫자와 촬영 상태만 이름 없이 모으오"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   document.body.append(cover, notes);
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
@@ -152,6 +151,33 @@ function marked(tag, className, text) {
   text.split(/⟦|⟧/).forEach((chunk, i) => { if (chunk) node.append(i % 2 ? h("em", "", chunk) : chunk); });
   return node;
 }
+/** Lays a sentence into `node` as words that are still unseen (⟦marked⟧ words in <em>); returns them. */
+function laid(node, line) {
+  node.replaceChildren();
+  const words = [];
+  line.split(/⟦|⟧/).forEach((chunk, i) => {
+    if (!chunk) return;
+    const into = i % 2 ? node.appendChild(h("em", "")) : node;
+    for (const piece of chunk.split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) { into.append(piece); continue; }
+      const w = h("span", "w", piece); into.append(w); words.push(w);
+    }
+  });
+  return words;
+}
+/** Shows the words one after another; a pause after a comma or "...". `hurry()` shows the rest at once. */
+async function unveil(ctx, words, hurry = () => false, step = WORD.step) {
+  for (const w of words) {
+    if (hurry()) break;
+    w.classList.add("on");
+    const t = w.textContent;
+    const rest = /\.\.\.$|…$/.test(t) ? WORD.dots : /[.?!]$/.test(t) ? WORD.stop : /,$/.test(t) ? WORD.comma : 0;
+    if (!(await ctx.wait(step + rest))) return false;
+  }
+  for (const w of words) w.classList.add("on");
+  return ctx.alive();
+}
 /** Speaks one sentence: typed with the mouth moving. A key or click shows it whole, then moves on.
  *  `hold`: how long it stays afterwards; null waits for nothing (a question stays on screen). */
 async function say(ctx, line, { hold, type = T.type } = {}) {
@@ -177,11 +203,10 @@ async function say(ctx, line, { hold, type = T.type } = {}) {
     if (hold === null) skip = () => {};
     return true;
   }
-  for (let i = 1; i <= whole.length && !rush; i += 1) {
-    ui.text.textContent = whole.slice(0, i);
-    if (!(await ctx.wait(type)) || mine !== speech) return false;
-  }
-  ui.text.replaceChildren(...marked("span", "", line).childNodes);
+  // the words come out of the dark one by one, each in its place from the start (nothing moves)
+  const words = laid(ui.text, line);
+  const out = await unveil(ctx, words, () => rush || mine !== speech);
+  if (!out || mine !== speech) return false;
   master.talk(false);
   if (hold === null) { skip = () => {}; return true; }
   let next = false;
@@ -218,20 +243,20 @@ function askName(ctx) {
     const input = h("input", "name-input");
     Object.assign(input, { type: "text", maxLength: NAME_MAX, placeholder: "이름", autocomplete: "off", spellcheck: false });
     input.setAttribute("aria-label", "이름");
-    const send = h("button", "name-send", "Enter");
+    const send = h("button", "name-send", "적었소");
     send.type = "submit";
-    send.setAttribute("aria-label", "다 적었어요");
-    const tail = h("span", "", "라고 합니다.");
-    const row = h("div", "name-row", h("span", "", "저는"), input, tail, send);
+    send.setAttribute("aria-label", "다 적었소");
+    const tail = h("span", "", "라 하오");
+    const row = h("div", "name-row", h("span", "", "나는"), input, tail, send);
     // for whoever would rather not type: one press, and he picks a name
-    const any = button("name-any", () => finish(anyName()), "아무 이름으로 불러 주세요");
-    const form = h("form", "name-form", h("p", "name-note", "이름은 저장하지 않아요"), row, any);
+    const any = button("name-any", () => finish(anyName()), "아무 이름으로 불러 주시오");
+    const form = h("form", "name-form", h("p", "name-note", "이름은 남기지 않소"), row, any);
     let typed = performance.now(); let done = false;
     input.addEventListener("input", () => {
       typed = performance.now(); form.classList.remove("is-empty");
       // "박태규라고", but "박민준이라고": after a Korean final consonant
       const last = input.value.trim().charCodeAt(input.value.trim().length - 1) - 0xac00;
-      tail.textContent = last >= 0 && last < 11172 && last % 28 ? "이라고 합니다." : "라고 합니다.";
+      tail.textContent = last >= 0 && last < 11172 && last % 28 ? "이라 하오" : "라 하오";
     });
     // the Enter that finishes a Korean syllable must not send the form
     input.addEventListener("keydown", (event) => { if (event.key === "Enter" && (event.isComposing || event.keyCode === 229)) event.preventDefault(); });
@@ -269,10 +294,10 @@ function askBirth(ctx) {
     const y = field("y", 4, "1999", "태어난 해"); const m = field("m", 2, "3", "태어난 달"); const d = field("d", 2, "14", "태어난 날");
     const hour = h("select", "birth-hour");
     hour.setAttribute("aria-label", "태어난 시");
-    hour.append(new Option("태어난 시는 몰라요", ""), ...HOURS.map((x) => new Option(`${x.label} (${x.from}부터)`, String(x.mid))));
-    const send = h("button", "name-send", "Enter"); send.type = "submit"; send.setAttribute("aria-label", "다 적었어요");
+    hour.append(new Option("태어난 시는 모르오", ""), ...HOURS.map((x) => new Option(`${x.label} (${x.from}부터)`, String(x.mid))));
+    const send = h("button", "name-send", "적었소"); send.type = "submit"; send.setAttribute("aria-label", "다 적었소");
     const row = h("div", "name-row birth-row", y, h("span", "", "년"), m, h("span", "", "월"), d, h("span", "", "일"), send);
-    const form = h("form", "name-form birth-form", h("p", "name-note", "양력으로 적어 주세요 · 생년월일은 저장하지 않아요"), row, hour);
+    const form = h("form", "name-form birth-form", h("p", "name-note", "양력으로 적어 주시오 · 생년월일은 남기지 않소"), row, hour);
     let typed = performance.now(); let done = false;
     hour.addEventListener("change", () => { typed = performance.now(); });
     form.addEventListener("submit", (event) => {
@@ -313,13 +338,9 @@ async function write(ctx, line, step = READ.write, hurry = () => false, closing 
   for (const other of ui.book.querySelectorAll("li.now")) other.classList.remove("now"); // the line being read stands out
   li.classList.add("now");
   ui.book.querySelector("ul").append(li);
-  const whole = strip(line);
-  for (let i = 2; i < whole.length + 2 && !hurry(); i += 2) {
-    li.textContent = whole.slice(0, i);
-    ui.book.scrollTop = ui.book.scrollHeight;
-    if (!(await ctx.wait(step))) return false;
-  }
-  li.replaceChildren(...marked("span", "", line).childNodes);
+  const words = laid(li, line);
+  ui.book.scrollTop = ui.book.scrollHeight;
+  if (!(await unveil(ctx, words, hurry, step))) return false;
   ui.book.scrollTop = ui.book.scrollHeight;
   return true;
 }
@@ -353,21 +374,21 @@ async function ask() {
   const ctx = enter("ask");
   heading("오늘의 손님");
   master.pose("hello");
-  if (!(await say(ctx, "...왔군요. 기다리고 있었어요. 몇 가지만 물을게요.", { hold: 500 }))) return;
+  if (!(await say(ctx, "...오셨소. 기다리고 있었소. 몇 가지만 묻겠소.", { hold: 500 }))) return;
   master.pose("listen");
-  if (!(await say(ctx, "언제 태어났나요? 태어난 날에 이미 다 적혀 있어요...", { hold: null }))) return;
+  if (!(await say(ctx, "언제 태어났소? 태어난 날에... 이미 다 적혀 있소.", { hold: null }))) return;
   visitor.saju = await askBirth(ctx);
   if (!ctx.alive()) return;
   visitor.age = Math.min(50, Math.max(20, Math.floor(visitor.saju.age / 10) * 10)); // the decade the readings use
   master.pose("write");
   if (!(await write(ctx, pillarText(visitor.saju)))) return;
   master.pose("listen");
-  if (!(await say(ctx, "그렇군요... 성별은요?", { hold: null }))) return;
-  visitor.gender = await choose(ctx, [["여성", "female"], ["남성", "male"]]);
+  if (!(await say(ctx, "그렇구려... 성별은?", { hold: null }))) return;
+  visitor.gender = await choose(ctx, [["여성이오", "female"], ["남성이오", "male"]]);
   master.pose("write");
   if (!(await write(ctx, visitor.gender === "female" ? "여성" : "남성"))) return;
   master.pose("listen");
-  if (!(await say(ctx, "이름을 알려 줘요. 점괘를 읽을 때 부를게요.", { hold: null }))) return;
+  if (!(await say(ctx, "이름을 알려 주시오. 점괘를 읽을 때 부르겠소.", { hold: null }))) return;
   visitor.name = await askName(ctx);
   if (!ctx.alive()) return;
   master.pose("write");
@@ -387,7 +408,7 @@ async function ask() {
     if (!ctx.alive()) return;
   }
   master.pose("peek");
-  if (!(await say(ctx, mood.hot ? greet(visitor.name) : `${visitor.name}... 좋은 이름이네요. 이제 얼굴을 보여 줘요.`, { hold: 500 }))) return;
+  if (!(await say(ctx, mood.hot ? greet(visitor.name) : `${visitor.name}... 좋은 이름이오. 이제 얼굴을 보여 주시오.`, { hold: 500 }))) return;
   shoot();
 }
 
@@ -395,12 +416,12 @@ async function shoot() {
   const ctx = enter("shoot");
   visitor.face = null; visitor.reading = null; visitor.heard = [];
   master.pose("focus");
-  say(ctx, "거울을 봐요... 내가 들여다볼게요.", { hold: null });
+  say(ctx, "거울을 보시오... 내가 들여다보겠소.", { hold: null });
   ui.mirror.style.setProperty("--p", 0); ui.mirror.classList.remove("is-full"); // not the last visitor's full ring
   let current = null; let shown = null;
   const line = (id) => { const [pose, text, dot] = ASKS[id]; master.pose(pose); ui.cue.ask(id); [...ui.dots.children].forEach((d, i) => { d.classList.toggle("is-on", i === dot); d.classList.toggle("is-done", i < dot); }); say(ctx, text, { hold: null }); };
   const wayOut = async () => {
-    const again = await choose(ctx, [["다시 해 볼게요", true], ["처음으로", false]], { className: "stuck" });
+    const again = await choose(ctx, [["다시 해 보겠소", true], ["처음으로", false]], { className: "stuck" });
     if (!ctx.alive()) return;
     if (again) shoot(); else attract();
   };
@@ -426,14 +447,14 @@ async function shoot() {
     console.error(error);
     if (!ctx.alive()) return;
     master.pose("think");
-    say(ctx, "거울이 흐려요... 카메라 연결과 권한을 확인해 주세요.", { hold: null });
+    say(ctx, "거울이 흐리오... 카메라 연결과 권한을 살펴 주시오.", { hold: null });
     wayOut();
     return;
   }
   [...ui.dots.children].forEach((d) => d.classList.add("is-done"));
   ui.cue.clear();
   master.pose("peek");
-  if (!(await say(ctx, "다 봤어요... 아주 잘 보였어요.", { hold: 500 }))) return;
+  if (!(await say(ctx, "다 보았소... 아주 잘 보였소.", { hold: 500 }))) return;
   ponder();
 }
 /** Orders the couple picture right after the capture, so that it is ready when the readings are over. */
@@ -496,7 +517,7 @@ async function menu() {
   const pictured = visitor.couple && !visitor.couple.shown;
   const chosen = choose(ctx, left.map((t) => [t.ask, t.id, t.id === "bond" && pictured ? "has-ai" : ""]), { idle: T.menuIdle, className: "orbit" });
   // the way out once more, under the questions: the one in the top corner is easy to miss
-  ui.choices.append(button("enough-low", () => ending(), "이제 충분해요"));
+  ui.choices.append(button("enough-low", () => ending(), "이제 충분하오"));
   const id = await chosen;
   if (ctx.alive()) read(id);
 }
@@ -523,14 +544,15 @@ async function read(id) {
     let hurry = false;
     skip = () => { hurry = true; };
     for (let spent = 0; spent < READ.gesture && !hurry; spent += 80) if (!(await ctx.wait(80))) return;
-    master.pose("write");
+    master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "focus");
+    master.talk(true); // the words on the page are what it says
     if (!(await write(ctx, line, READ.write, () => hurry, i === lines.length - 1))) return;
-    master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "listen");
-    if (!(await say(ctx, line, { hold: READ.after + strip(line).length * READ.stay, type: READ.type }))) return;
+    master.talk(false);
+    if (!(await say(ctx, line, { hold: READ.after + strip(line).length * READ.stay, type: 0 }))) return;
   }
   const left = TOPICS.some((t) => !visitor.heard.includes(t.id));
   const picture = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
-  if (!(await readOn(ctx, picture ? "인연 사진 볼래요" : left ? "다른 것도 볼래요" : "마지막 한마디 들을래요"))) return;
+  if (!(await readOn(ctx, picture ? "인연 사진을 보겠소" : left ? "다른 것도 보겠소" : "마지막 한마디를 듣겠소"))) return;
   if (topic.id === "bond" && !(await couplePicture(ctx))) return;
   menu();
 }
@@ -558,7 +580,7 @@ async function ending() {
   // never asked about 인연: the picture comes before the last words, so that it is not lost
   if (job && !job.shown && (job.done || !job.gaveUp)) {
     master.pose("peek");
-    if (!job.done || job.image) if (!(await say(ctx, "가기 전에... 인연의 얼굴부터 보여 줄게요.", { hold: 500 }))) return;
+    if (!job.done || job.image) if (!(await say(ctx, "가기 전에... 인연의 얼굴부터 보여 주겠소.", { hold: 500 }))) return;
     if (!(await couplePicture(ctx))) return;
   }
   const [intro, ...words] = mood.hot ? HOT_CLOSING : CLOSING_SPOKEN;
@@ -583,7 +605,7 @@ async function ending() {
   // and an empty chair goes on to the card after endIdle (ARTIFICIAL).
   skip = () => {};
   if (!(await ctx.wait(READ.guard))) return;
-  ui.book.append(h("p", "go-on", mood.hot ? "다 들었으면 화면 눌러 ▼" : "화면을 누르면 넘어가요 ▼"));
+  ui.book.append(h("p", "go-on", "화면을 누르면 넘어가오"));
   ui.book.scrollTop = ui.book.scrollHeight;
   if (!(await pause(ctx, HOLD ? 1e9 : T.endIdle))) return;
   job?.stop.abort();
@@ -600,7 +622,7 @@ async function couplePicture(ctx) {
   else {
     job.shown = true;
     if (job.image) { if (!(await booth(ctx, job.image))) return false; }
-    else { master.pose("think"); if (!(await say(ctx, "이번엔 인연의 얼굴이 떠오르지 않네요.", { hold: 1600 }))) return false; }
+    else { master.pose("think"); if (!(await say(ctx, "이번엔 인연의 얼굴이 떠오르지 않는구려.", { hold: 1600 }))) return false; }
   }
   ui.card.className = "card"; ui.card.replaceChildren(); ui.choices.replaceChildren(); keys = () => {};
   show(from);
@@ -613,8 +635,8 @@ async function printing(ctx, job) {
   ui.card.className = "booth";
   ui.card.replaceChildren(h("div", "print", h("i", ""), h("p", "", "네컷 사진 인화 중")));
   let gaveUp = false;
-  choose(ctx, [["기다리지 않고 넘어갈래요", true]], { idle: 1e9, className: "stuck one" }).then(() => { gaveUp = true; });
-  const talk = ["사진이 아직 인화 중이에요. 조금만 기다려 주세요.", "두 분 표정을 고르는 중인가 봐요.", "거의 다 됐을 거예요."];
+  choose(ctx, [["기다리지 않고 넘어가겠소", true]], { idle: 1e9, className: "stuck one" }).then(() => { gaveUp = true; });
+  const talk = ["사진이 아직 떠오르는 중이오. 조금만 기다리시오.", "두 사람의 얼굴을 고르는 중이오.", "거의 다 되었소."];
   const poses = ["focus", "sky", "peek"];
   for (let i = 0; !job.done && !gaveUp; i += 1) {
     master.pose(poses[i % 3]);
@@ -633,12 +655,12 @@ async function booth(ctx, image) {
   ui.card.className = "booth";
   const face = partnerFaceOf(visitor.reading); // why this face: the feature, the word read from it, the partner
   ui.card.replaceChildren(picture, h("h2", "", `${visitor.name}님과 잘 맞는 인연`), ...(face ? [h("p", "why", `${face.name} → ${face.trait}`)] : []), h("p", "fit", face ? `→ ${fitOf(visitor.reading)}` : fitOf(visitor.reading)),
-    h("p", "tip", "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"), button("again", () => { done = true; }, "다 찍었어요"));
+    h("p", "tip", "AI가 만든 가상의 사진이오 · 휴대폰으로 찍어 가시오"), button("again", () => { done = true; }, "다 찍었소"));
   const began = performance.now();
   // keys count only after a moment, so that presses meant for the reading do not close the picture
   keys = (k) => { if (isNext(k) && performance.now() - began > 2000) done = true; };
   master.pose("cheer");
-  say(ctx, "보이나요? 잘 어울리죠...?", { hold: null });
+  say(ctx, "보이오? 잘 어울리지 않소...?", { hold: null });
   while (!done && (HOLD || performance.now() - began < T.photoIdle)) if (!(await ctx.wait(200))) return false;
   return true;
 }
@@ -646,16 +668,16 @@ async function booth(ctx, image) {
 async function card(ctx) {
   show("card");
   const me = profileOf(visitor.reading);
-  const head = h("div", "card-head", h("small", "", "오늘의 점괘"), h("h2", "", visitor.name), ...(visitor.saju ? [h("p", "pillars", pillarText(visitor.saju))] : []), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
+  const head = h("div", "card-head", h("small", "", "오늘의 상"), h("h2", "", visitor.name), ...(visitor.saju ? [h("p", "pillars", pillarText(visitor.saju))] : []), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
   ui.card.replaceChildren(h("div", "card-top", photoCard(visitor.face), head),
     h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
-    h("p", "tip", "재미로 보는 관상·사주 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),
-    button("again", () => poll(), "마치기"));
+    h("p", "tip", "얼굴 사진은 남기지 않았소 · 휴대폰으로 찍어 가시오"),
+    button("again", () => poll(), "마치겠소"));
   const began = performance.now();
   // as with the picture: presses meant for the last words must not close the card at once
   keys = (k) => { if (isNext(k) && performance.now() - began > 2000) poll(); };
   master.pose("cheer");
-  if (!(await say(ctx, "또 오세요... 기다릴게요.", { hold: null }))) return;
+  if (!(await say(ctx, "또 오시오... 기다리겠소.", { hold: null }))) return;
   await ctx.wait(900); if (ctx.alive()) master.pose("hello");
   if (!HOLD && (await ctx.wait(T.endIdle))) attract();
 }
@@ -665,22 +687,22 @@ let openPoll = null; // sends what was answered when the screen is left
 async function poll() {
   const ctx = enter("card");
   heading("");
-  const out = button("again", attract, "건너뛰기");
+  const out = button("again", attract, "건너뛰겠소");
   const mine = createPoll({ screen: "pc", endpoint: FEEDBACK_ENDPOINT, async onDone() {
     out.textContent = "처음으로";
     master.pose("cheer");
-    say(ctx, "고마워요. 또 오세요... 기다릴게요.", { hold: null });
+    say(ctx, "고맙소. 또 오시오... 기다리겠소.", { hold: null });
     if (await ctx.wait(T.pollThanks)) attract();
   } });
   openPoll = mine;
   ui.card.className = "card ask-after";
-  ui.card.replaceChildren(h("h2", "", "어땠는지 알려 주세요"), h("p", "tip", "누르기만 하면 돼요 · 이름 없이 모아요"), mine.node, out);
+  ui.card.replaceChildren(h("h2", "", "어떠했는지 알려 주시오"), h("p", "tip", "누르기만 하면 되오 · 이름 없이 모으오"), mine.node, out);
   keys = (k) => { if (/^[1-9]$/.test(k)) mine.pick(Number(k) - 1); };
   // someone who walks away must not leave the next visitor on this screen
   let touched = performance.now();
   mine.node.addEventListener("click", () => { touched = performance.now(); });
   master.pose("listen");
-  say(ctx, "가기 전에 세 번만 눌러 주세요.", { hold: null });
+  say(ctx, "가기 전에 세 번만 눌러 주시오.", { hold: null });
   while (!HOLD && (await ctx.wait(1000))) if (performance.now() - touched > T.pollIdle) return attract();
 }
 
