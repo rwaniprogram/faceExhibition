@@ -6,7 +6,8 @@
 // result lives on the screen until the start screen comes back.
 import { MOOD } from "../portrait.js";
 
-export const DEFAULT_COUPLE_ENDPOINT = "https://project-zek4t.vercel.app/api/couple";
+import { serverBase } from "../server.js";
+export const DEFAULT_COUPLE_ENDPOINT = "https://project-zek4t.vercel.app/api/couple"; // the team's; only taegyu831.github.io may use it
 export const PARTNERS = ["female", "male"];
 export const AGES = [20, 30, 40, 50]; // all adults
 export const MAX_PHOTOS = 3;
@@ -14,7 +15,10 @@ export const MAX_PHOTOS = 3;
 /** ?couple=off turns the present off; ?couple=<url> uses another relay (for tests). */
 export function coupleEndpoint(params) {
   const asked = params.get("couple");
-  return asked === "off" ? "" : asked || DEFAULT_COUPLE_ENDPOINT;
+  if (asked === "off") return "";
+  if (asked) return asked;
+  const base = serverBase(params);
+  return base ? `${base}/api/couple` : "";
 }
 
 // ARTIFICIAL: what changes from picture to picture, so that visitors whose readings point to the

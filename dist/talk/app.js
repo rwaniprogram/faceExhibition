@@ -14,12 +14,14 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createCharacter } from "./character.js";
+import { createActor as createCharacter } from "./actor.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
 import { SAY, CHAT as HOT_CHAT, CLOSING as HOT_CLOSING, greet } from "./hot-lines.js";
 import { ROOM } from "./room.js";
+import { sajuOf, HOURS } from "./saju.js";
+import { sajuLines, pillarText, sajuTag } from "./saju-lines.js";
 
 // ARTIFICIAL: timings (ms).
 const T = { type: 20, after: 450, perChar: 30, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1200 };
@@ -53,7 +55,7 @@ const SAMPLE_NAME = "홍길동"; // only for the ?dev=1 shortcuts
 const COUPLE_ENDPOINT = coupleEndpoint(params);
 const stage = document.querySelector("#stage");
 let content = null;
-const fresh = () => ({ gender: null, age: null, name: null, shared: false, face: null, reading: null, heard: [], partner: "", couple: null });
+const fresh = () => ({ saju: null, gender: null, age: null, name: null, shared: false, face: null, reading: null, heard: [], partner: "", couple: null });
 let visitor = fresh();
 let master = null;
 let host = null; // the one waving on the start screen
@@ -254,6 +256,42 @@ function askName(ctx) {
     (async () => { while (!HOLD && !done && (await ctx.wait(1000))) if (!done && performance.now() - typed > T.askIdle) return attract(); })();
   });
 }
+/** The birth date and the hour (or none). Resolves with the sajuOf() result; nothing typed is sent. */
+function askBirth(ctx) {
+  return new Promise((resolve) => {
+    const field = (cls, max, holder, label) => {
+      const input = h("input", `birth-input ${cls}`);
+      Object.assign(input, { type: "text", inputMode: "numeric", maxLength: max, placeholder: holder, autocomplete: "off" });
+      input.setAttribute("aria-label", label);
+      input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, ""); form.classList.remove("is-empty"); typed = performance.now(); if (input.value.length === max) input.nextElementSibling?.nextElementSibling?.focus?.(); });
+      return input;
+    };
+    const y = field("y", 4, "1999", "태어난 해"); const m = field("m", 2, "3", "태어난 달"); const d = field("d", 2, "14", "태어난 날");
+    const hour = h("select", "birth-hour");
+    hour.setAttribute("aria-label", "태어난 시");
+    hour.append(new Option("태어난 시는 몰라요", ""), ...HOURS.map((x) => new Option(`${x.label} (${x.from}부터)`, String(x.mid))));
+    const send = h("button", "name-send", "Enter"); send.type = "submit"; send.setAttribute("aria-label", "다 적었어요");
+    const row = h("div", "name-row birth-row", y, h("span", "", "년"), m, h("span", "", "월"), d, h("span", "", "일"), send);
+    const form = h("form", "name-form birth-form", h("p", "name-note", "양력으로 적어 주세요 · 생년월일은 저장하지 않아요"), row, hour);
+    let typed = performance.now(); let done = false;
+    hour.addEventListener("change", () => { typed = performance.now(); });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (done || !ctx.alive()) return;
+      const at = hour.value === "" ? null : Number(hour.value);
+      const saju = sajuOf({ year: Number(y.value), month: Number(m.value), day: Number(d.value), hour: at, minute: at === null ? 0 : 30 });
+      if (!saju || saju.age < 10) { form.classList.add("is-empty"); (y.value.length < 4 ? y : !m.value ? m : d).focus(); return; }
+      done = true;
+      ui.choices.replaceChildren();
+      resolve(saju);
+    });
+    keys = () => {};
+    ui.choices.className = "choices naming";
+    ui.choices.replaceChildren(form);
+    y.focus();
+    (async () => { while (!HOLD && !done && (await ctx.wait(1000))) if (!done && performance.now() - typed > T.askIdle) return attract(); })();
+  });
+}
 /** Trims what was typed; the sentences add "님", so a typed one is dropped. */
 function cleanName(value) {
   const name = value.replace(/[⟦⟧]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
@@ -317,10 +355,12 @@ async function ask() {
   master.pose("hello");
   if (!(await say(ctx, "...왔군요. 기다리고 있었어요. 몇 가지만 물을게요.", { hold: 500 }))) return;
   master.pose("listen");
-  if (!(await say(ctx, "나이대가 어떻게 되세요?", { hold: null }))) return;
-  visitor.age = await choose(ctx, [["20대", 20], ["30대", 30], ["40대", 40], ["50대", 50]]);
+  if (!(await say(ctx, "언제 태어났나요? 태어난 날에 이미 다 적혀 있어요...", { hold: null }))) return;
+  visitor.saju = await askBirth(ctx);
+  if (!ctx.alive()) return;
+  visitor.age = Math.min(50, Math.max(20, Math.floor(visitor.saju.age / 10) * 10)); // the decade the readings use
   master.pose("write");
-  if (!(await write(ctx, `${visitor.age}대`))) return;
+  if (!(await write(ctx, pillarText(visitor.saju)))) return;
   master.pose("listen");
   if (!(await say(ctx, "그렇군요... 성별은요?", { hold: null }))) return;
   visitor.gender = await choose(ctx, [["여성", "female"], ["남성", "male"]]);
@@ -333,7 +373,7 @@ async function ask() {
   master.pose("write");
   if (!(await write(ctx, `${visitor.name}님`))) return;
   // The present at the end. Photos are sent only if the visitor picks a partner here.
-  if (COUPLE_ENDPOINT) {
+  if (COUPLE_ENDPOINT && !(visitor.saju?.age < 19)) {
     master.pose("push");
     // the whole question stands over its answers; nothing else is on the page meanwhile
     ui.text.textContent = "";
@@ -423,6 +463,7 @@ function share() {
 }
 function prepare() {
   visitor.face ??= sampleFace(); visitor.name ??= SAMPLE_NAME; visitor.age ??= 20;
+  visitor.saju ??= DEV ? sajuOf({ year: 1999, month: 3, day: 14, hour: 8, minute: 30 }) : null;
   visitor.reading ??= readingFor(visitor.face.values, visitor.age, content);
 }
 async function ponder() {
@@ -464,6 +505,8 @@ async function read(id) {
   prepare();
   const topic = TOPICS.find((t) => t.id === id) ?? TOPICS[0];
   const { lines } = answer(visitor.reading, topic.id, visitor.name);
+  // the four pillars go in before the closing advice
+  lines.splice(Math.max(0, lines.length - 1), 0, ...sajuLines(visitor.saju, topic.id, visitor.name));
   visitor.heard.push(topic.id);
   heading(topic.note);
   // only where a picture goes with this reading: it marks the one thing here that a generative AI makes
@@ -603,10 +646,10 @@ async function booth(ctx, image) {
 async function card(ctx) {
   show("card");
   const me = profileOf(visitor.reading);
-  const head = h("div", "card-head", h("small", "", "오늘의 점괘"), h("h2", "", visitor.name), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
+  const head = h("div", "card-head", h("small", "", "오늘의 점괘"), h("h2", "", visitor.name), ...(visitor.saju ? [h("p", "pillars", pillarText(visitor.saju))] : []), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
   ui.card.replaceChildren(h("div", "card-top", photoCard(visitor.face), head),
     h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
-    h("p", "tip", "재미로 보는 관상 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),
+    h("p", "tip", "재미로 보는 관상·사주 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),
     button("again", () => poll(), "마치기"));
   const began = performance.now();
   // as with the picture: presses meant for the last words must not close the card at once

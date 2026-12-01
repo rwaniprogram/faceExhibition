@@ -77,5 +77,5 @@ test("the relay sends the photo to the edit address and returns the picture", as
 
 test("?couple=off offers nothing", () => {
   assert.equal(coupleEndpoint(new URLSearchParams("couple=off")), "");
-  assert.match(coupleEndpoint(new URLSearchParams("")), /api\/couple$/);
+  assert.match(coupleEndpoint(new URLSearchParams("server=https://example.vercel.app")), /^https:\/\/example.vercel.app\/api\/couple$/);
 });

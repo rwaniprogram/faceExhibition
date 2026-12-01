@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { cleanSummarySpec, summaryPrompt, cleanSummary } from "../dist/summary.js";
 
 const partsContent = JSON.parse(readFileSync(new URL("../dist/parts.json", import.meta.url), "utf8"));
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 // The first model this account can use is taken.
 const MODELS = (process.env.SUMMARY_MODEL || "gpt-4.1-mini,gpt-4o-mini,gpt-5-mini").split(",").filter(Boolean);
 const MODEL_WAIT_MS = 22000;

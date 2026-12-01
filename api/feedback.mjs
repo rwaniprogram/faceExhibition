@@ -1,7 +1,7 @@
 // Vercel function: stores the answers of the short survey (see dist/poll.js) in the Supabase table
 // "feedback" (tools/feedback.sql). Only the listed codes are kept: no words, name, picture, age,
 // gender or address. The page can only add rows.
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const SCREENS = ["pc", "m"];
 export const ANSWERS = { feel: ["bad", "ok", "fun"], good: ["capture", "reading", "character", "card"], worst: ["capture", "reading", "text", "slow", "none"] };
 

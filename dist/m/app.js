@@ -5,7 +5,7 @@
 // "m-" because a phone held close measures differently.
 // ARTIFICIAL: layout, words and the limits below. For development: ?collect=off, ?sample=1.
 import { h, button, sampleFace, photoCard } from "../talk/kit.js";
-import { createCharacter } from "../talk/character.js";
+import { createActor as createCharacter } from "../talk/actor.js";
 import { howSections, followScroll } from "../talk/how-page.js";
 import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../talk/capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";

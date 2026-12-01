@@ -3,7 +3,7 @@
 // Numbers only: six face points per frame and the head angles. No picture, no name, no address.
 // The page can only add rows, never read them. SUPABASE_URL and SUPABASE_SERVICE_KEY are set in
 // the Vercel project, never in the repo. Without participant_no the server hands out the next number.
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const POINTS = ["eyeLeftOuter", "eyeRightOuter", "noseTip", "cheekBumpLeft", "cheekBumpRight", "chin"];
 const MAX_FRAMES = 2000;
 const RATINGS = {

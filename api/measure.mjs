@@ -5,7 +5,7 @@
 // No address, no browser details and no picture are kept.
 // With SLACK_WEBHOOK_URL set there too, each stored record is also announced in a Slack channel:
 // age group, gender, which screen, quality numbers and counts, never the face ratios.
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const GENDERS = ["female", "male"];
 const AGES = [20, 30, 40, 50];
 

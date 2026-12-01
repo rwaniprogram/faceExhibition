@@ -4,7 +4,7 @@
 // logged here. OPENAI_API_KEY is set in the Vercel project, never in the repo.
 import { couplePrompt, PARTNERS, AGES, MAX_PHOTOS, FACES } from "../dist/talk/couple.js";
 
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const MODELS = (process.env.IMAGE_MODEL || "gpt-image-2,gpt-image-1.5,gpt-image-1").split(",").filter(Boolean);
 const SIZE = process.env.COUPLE_SIZE || "1024x1536";
 const QUALITY = process.env.COUPLE_QUALITY || "medium";

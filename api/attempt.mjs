@@ -1,7 +1,7 @@
 // Vercel function: stores how one capture attempt went (see dist/attempt-log.js) in the Supabase
 // table "capture_logs" (tools/capture_logs.sql). Numbers and short codes only: no picture, name,
 // gender, age or address. The page can only add rows.
-const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
+const ALLOWED_ORIGINS = ["https://rwaniprogram.github.io", "https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const OUTCOMES = ["done", "left", "error"];
 const SCREENS = ["pc", "m"];
 const NUMBERS = ["seconds", "frames", "found", "used", "tier", "progress", "straight", "fill", "pitch", "yaw", "roll", "light", "width", "height", "crop"];
