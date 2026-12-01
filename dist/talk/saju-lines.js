@@ -22,31 +22,33 @@ export const DAY = [
 ];
 // the five elements when there is much of one, and when one is missing
 const MANY = [
-  "나무 기운이 넘쳐서 ⟦자라려는 욕심⟧이 커요. 가만히 있으면 답답해서 못 견뎌요.",
-  "불 기운이 넘쳐서 ⟦빨리 타오르고⟧ 빨리 식어요. 기분이 얼굴에 바로 드러나요.",
-  "흙 기운이 넘쳐서 ⟦무겁고 고집이⟧ 세요. 한번 앉으면 잘 안 일어나요.",
-  "쇠 기운이 넘쳐서 ⟦날이 서 있어요⟧. 말 한마디가 칼처럼 들릴 때가 있어요.",
-  "물 기운이 넘쳐서 ⟦생각이 깊고 많아요⟧. 밤에 혼자 오래 깨어 있는 날이 많죠.",
+  "나무 기운이 넘쳐 ⟦자라려는 욕심⟧이 크오. 가만히 있으면 답답해 못 견디오.",
+  "불 기운이 넘쳐 ⟦빨리 타오르고⟧ 빨리 식소. 기분이 얼굴에 바로 드러나오.",
+  "흙 기운이 넘쳐 ⟦무겁고 고집이⟧ 세오. 한번 앉으면 좀처럼 일어나지 않소.",
+  "쇠 기운이 넘쳐 ⟦날이 서 있소⟧. 말 한마디가 칼처럼 들릴 때가 있소.",
+  "물 기운이 넘쳐 ⟦생각이 깊고 많소⟧. 밤에 홀로 오래 깨어 있는 날이 많을 것이오.",
 ];
 const NONE = [
-  "나무 기운이 비어 있어서 ⟦시작하는 힘⟧이 모자라요. 마음먹고도 첫발이 늦어요.",
-  "불 기운이 비어 있어서 ⟦속을 드러내는 일⟧이 서툴러요. 차갑다는 말을 들어 봤을 거예요.",
-  "흙 기운이 비어 있어서 ⟦뿌리내리기⟧가 어려워요. 한곳에 오래 머물지 못해요.",
-  "쇠 기운이 비어 있어서 ⟦끊고 맺는 일⟧이 약해요. 싫은 소리를 못 해서 손해를 봐요.",
-  "물 기운이 비어 있어서 ⟦쉬어 가는 법⟧을 몰라요. 지쳐도 멈추지 않아요.",
+  "나무 기운이 비어 ⟦시작하는 힘⟧이 모자라오. 마음먹고도 첫발이 늦소.",
+  "불 기운이 비어 ⟦속을 드러내는 일⟧이 서투오. 차갑다는 말을 들어 보았을 것이오.",
+  "흙 기운이 비어 ⟦뿌리내리기⟧가 어렵소. 한곳에 오래 머물지 못하오.",
+  "쇠 기운이 비어 ⟦끊고 맺는 일⟧이 약하오. 싫은 소리를 못 해 손해를 보오.",
+  "물 기운이 비어 ⟦쉬어 가는 법⟧을 모르오. 지쳐도 멈추지 않소.",
 ];
 // this year against the day stem: 0 the same, 1 I feed it, 2 I cut it, 3 it cuts me, 4 it feeds me
 const YEAR = [
-  "올해는 ⟦나와 같은 기운⟧이 들어와요. 곁에 사람이 모이지만, 내 몫을 나눠 달라는 손도 같이 와요.",
-  "올해는 ⟦내 기운이 밖으로 흘러나가는⟧ 해예요. 재주를 보여 줄 판이 열려요. 말은 아껴요.",
-  "올해는 ⟦내가 쥐고 다스릴 것⟧이 들어오는 해예요. 돈과 일이 손에 잡히지만, 욕심이 커지면 놓쳐요.",
-  "올해는 ⟦나를 누르는 기운⟧이 와요. 책임과 자리가 무거워지는 대신, 버티면 이름이 올라가요.",
-  "올해는 ⟦나를 먹여 살리는 기운⟧이 들어와요. 배움과 도움이 오는 해예요. 받기만 하지 마요.",
+  "올해는 ⟦그대와 같은 기운⟧이 들어오오. 곁에 사람이 모이지만, 그대 몫을 나눠 달라는 손도 함께 오오.",
+  "올해는 ⟦그대의 기운이 밖으로 흘러나가는⟧ 해라, 재주를 보여 줄 판이 열리오. 다만 말은 아끼시오.",
+  "올해는 ⟦그대가 쥐고 다스릴 것⟧이 들어오오. 돈과 일이 손에 잡히나, 욕심이 커지면 놓치오.",
+  "올해는 ⟦그대를 누르는 기운⟧이 오오. 책임과 자리가 무거워지는 대신, 버티면 이름이 오르오.",
+  "올해는 ⟦그대를 먹여 살리는 기운⟧이 들어오오. 배움과 도움이 오는 해이니, 받기만 하지는 마시오.",
 ];
 // the six pairs (육합) and the three triangles (삼합) of the twelve animals
 const PAIR = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
 const TRIANGLE = [[8, 0, 4], [11, 3, 7], [2, 6, 10], [5, 9, 1]];
 
+// "덩굴로", "태양으로": 으로 after a final consonant other than ㄹ
+const ro = (word) => { const c = word.charCodeAt(word.length - 1) - 0xac00; return c >= 0 && c % 28 && c % 28 !== 8 ? "으로" : "로"; };
 const elementName = (i) => `${ELEMENTS[i]}(${ELEMENTS_HAN[i]})`;
 /** The element that feeds mine (인성) is the one before it. */
 const feeds = (i) => (i + 4) % 5;
@@ -72,18 +74,18 @@ export function sajuLines(saju, topic, name) {
   switch (topic) {
     case "self":
       return [
-        `태어난 날을 짚어 보니, ${name}님은 ⟦${day.img}⟧로 태어났어요. ${day.self}이에요.`,
+        `태어난 날을 짚어 보니, 그대는 ⟦${day.img}⟧${ro(day.img)} 태어났소. ${day.self}이오.`,
         ...(most ? [most] : none ? [none] : []),
       ];
     case "work":
-      return [`사주로 보면 ${name}님한테 맞는 건 ${day.work}이에요.`, ...(none && most ? [none] : [])];
+      return [`사주로 보면, 그대에게 맞는 것은 ${day.work}이오.`, ...(none && most ? [none] : [])];
     case "love":
-      return [`${day.img} 같은 사람이라, 사랑도 ${day.love}으로 해요.`];
+      return [`${day.img} 같은 사람이라, 사랑도 ${day.love}으로 하오.`];
     case "time":
-      return [`${saju.age}살, 지금 ${name}님의 해를 보면... ${YEAR[saju.yearRelation]}`];
+      return [`${saju.age}살... 지금 그대의 해를 보면, ${YEAR[saju.yearRelation]}`];
     case "bond": {
       const near = friends(saju.pillars.year.branch);
-      return [`${saju.animal}띠에게는 ⟦${near.join(", ")}띠⟧가 잘 붙어요. 그리고 ${elementName(feeds(saju.self))} 기운을 많이 가진 사람이 ${name}님을 살려요.`];
+      return [`${saju.animal}띠에게는 ⟦${near.join(", ")}띠⟧가 잘 붙소. 그리고 ${elementName(feeds(saju.self))} 기운을 많이 지닌 사람이 그대를 살리오.`];
     }
     default:
       return [];

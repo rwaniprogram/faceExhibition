@@ -28,34 +28,34 @@ const POSES = COMPARE_STEPS.filter((step) => step.id !== "clench");
 
 /** What the character says at each step: [pose, words, step number]. */
 export const ASKS = {
-  front: ["focus", "저를 똑바로 봐 주세요. 편한 표정이면 돼요.", 0],
-  left: ["left", "좋아요. 고개를 살짝 이쪽으로 돌려 보세요.", 1],
-  right: ["right", "이번엔 반대쪽이에요. 이쪽으로 살짝.", 2],
-  done: ["focus", "음, 보여요. 다시 정면으로 돌아와 주세요.", 2],
-  smile: ["smile", "마지막이에요. 활짝 웃어 보세요!", 3],
+  front: ["focus", "나를 똑바로 보시오. 편한 얼굴이면 되오.", 0],
+  left: ["left", "좋소. 고개를 살짝 이쪽으로 돌려 보시오.", 1],
+  right: ["right", "이번엔 반대쪽이오. 이쪽으로, 살짝.", 2],
+  done: ["focus", "음... 보이오. 다시 정면으로 돌아오시오.", 2],
+  smile: ["smile", "마지막이오. 활짝 웃어 보시오.", 3],
 };
 // The app's capture guidance (capture.js GUIDANCE), in the character's own voice.
 export const TROUBLE = {
-  none: "얼굴을 아직 못 알아봤어요. 앞머리나 안경을 살짝 치우고 정면을 봐 주세요.",
-  dark: "얼굴이 어둡게 보여요. 밝은 쪽을 봐 주세요.",
-  "move-left": "화살표 방향으로 조금만 옮겨 주세요.",
-  "move-right": "화살표 방향으로 조금만 옮겨 주세요.",
-  hold: "좋아요, 그대로 잠깐만 계세요.",
-  far: "조금만 더 가까이 와 주실래요?",
-  near: "어이쿠, 가까워요. 조금만 뒤로 가 주세요.",
-  "off-center": "얼굴이 화면 한가운데 오게 앉아 주세요.",
-  yaw: "너무 많이 돌렸어요. 조금만 돌아와 주세요.",
-  "pitch-up": "턱을 살짝 당겨 주세요.",
-  "pitch-down": "고개를 살짝 들어 주세요.",
-  roll: "고개를 조금만 바로 세워 주세요.",
-  smile: "웃는 건 이따가요. 지금은 편한 무표정으로 부탁해요.",
-  "mouth-open": "입은 편하게 다물어 주세요.",
-  frown: "미간에 힘 빼고, 편안하게요.",
-  blink: "눈을 편하게 떠 주세요.",
+  none: "얼굴이 아직 보이지 않소. 앞머리나 안경을 살짝 치우고 정면을 보시오.",
+  dark: "얼굴이 어둡소. 밝은 쪽을 보시오.",
+  "move-left": "화살표 쪽으로 조금만 옮겨 앉으시오.",
+  "move-right": "화살표 쪽으로 조금만 옮겨 앉으시오.",
+  hold: "좋소. 그대로... 잠시만 있으시오.",
+  far: "조금 더 가까이 오시오.",
+  near: "너무 가깝소. 조금만 물러나시오.",
+  "off-center": "얼굴이 한가운데 오도록 앉으시오.",
+  yaw: "너무 많이 돌렸소. 조금만 돌아오시오.",
+  "pitch-up": "턱을 살짝 당기시오.",
+  "pitch-down": "고개를 살짝 드시오.",
+  roll: "고개를 바로 세우시오.",
+  smile: "웃음은 이따가. 지금은 편한 무표정으로 있으시오.",
+  "mouth-open": "입은 편하게 다무시오.",
+  frown: "미간에 힘을 빼고, 편안히.",
+  blink: "눈을 편하게 뜨시오.",
 };
 // The same instructions in a few words, shown on the camera picture itself: someone who watches
 // only the camera must not miss them. The picture is mirrored, so "left" is the left of the screen.
-const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", smile: "활짝 웃기!" };
+const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", smile: "활짝 웃기" };
 const TROUBLE_CUES = {
   none: "정면 보여 주기", dark: "밝은 쪽 보기", "move-left": "← 조금 옮기기", "move-right": "조금 옮기기 →", hold: "그대로", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
   yaw: "조금만 돌아오기", "pitch-up": "턱 살짝 당기기", "pitch-down": "고개 살짝 들기", roll: "고개 바로 세우기",
