@@ -1,61 +1,50 @@
-/* 삼신할매 in the machine: the realistic layer, on top of occult.css.
-   The photograph (actor.js .spirit) and the effects of a screen something lives in.
-   Most of it applies only once the photograph has loaded (html.has-spirit); without it the drawn
-   character and occult.css stay as they were. */
+/* The thing in the machine: the realistic layer, on top of occult.css.
+   A mouth floating in the dark that speaks (actor.js draws it on a canvas), and eyes that watch while
+   the face is read. Most of it applies only once mouth.jpg has loaded (html.has-spirit); without it
+   the drawn character and occult.css stay as they were. */
 
-/* ---- the photograph ---- */
-.spirit { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
+/* ---- the mouth and the eyes ---- */
+.spirit { position: absolute; inset: 0; pointer-events: none; }
 .spirit.is-drawn { display: contents; }
-.spirit-frame { position: relative; flex: none; height: 100%; aspect-ratio: 3 / 4; overflow: hidden;
-  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg)) scale(var(--s, 1)); transform-origin: 50% 40%;
-  transition: transform 1.8s cubic-bezier(0.33, 0, 0.15, 1);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, #000 90%, transparent); mask-composite: intersect; }
-.spirit-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0;
-  filter: contrast(1.06) saturate(0.88) brightness(0.98); animation: breathe 6.4s ease-in-out infinite; }
-.spirit.is-ready .spirit-face:not(.spirit-open):not(.spirit-ghost) { opacity: 1; transition: opacity 2.4s ease; }
-.spirit-open { transition: opacity 0.06s linear; }
-@keyframes breathe { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.012) translateY(-0.35%); } }
-/* the eyes catch a light that is not in the room */
-.spirit-eye { position: absolute; width: 7%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 190, 120, 0.55) 0 8%, rgba(255, 120, 50, 0.18) 30%, transparent 62%); opacity: 0; animation: glint 9s ease-in-out infinite; }
-.spirit-eye + .spirit-eye { animation-delay: 0.08s; }
-@keyframes glint { 0%, 70%, 100% { opacity: 0; } 76%, 84% { opacity: 1; } }
-.spirit.is-hot .spirit-eye { width: 9%; background: radial-gradient(circle, rgba(255, 70, 40, 0.95) 0 9%, rgba(255, 30, 10, 0.4) 30%, transparent 64%); animation: burn 2.2s ease-in-out infinite; }
-@keyframes burn { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
-.spirit.is-hot .spirit-face { filter: contrast(1.25) saturate(0.55) sepia(0.35) hue-rotate(-18deg) brightness(0.82); }
-.spirit.is-hot:not(.is-instant) .spirit-frame { animation: wake 0.9s steps(6) 1; }
+.spirit-mouth, .spirit-eyes { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; transition: opacity 1.6s ease, filter 1.6s ease; }
+.spirit-mouth { width: 100%; aspect-ratio: 3 / 2;
+  -webkit-mask-image: radial-gradient(ellipse 48% 46% at 50% 48%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 48% 46% at 50% 48%, #000 45%, transparent 100%);
+  animation: drift 9s ease-in-out infinite; }
+.spirit-mouth canvas { display: block; width: 100%; height: 100%; filter: contrast(1.1) brightness(1.18); }
+.spirit-eyes { width: 100%; aspect-ratio: 3 / 1;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%);
+  animation: drift 11s ease-in-out -3s infinite; }
+.spirit-eyes img { display: block; width: 100%; height: 100%; object-fit: cover; filter: contrast(1.12) saturate(0.85); transition: filter 0.08s, scale 0.08s; }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 30% { transform: translate(-0.8%, -2.2%) rotate(-0.6deg); } 65% { transform: translate(0.9%, 1.4%) rotate(0.5deg); } }
+/* which one is there: the eyes while the face is read and on the start screens, the mouth otherwise */
+.spirit.is-ready .spirit-mouth { opacity: 1; }
+#stage:is([data-scene="shoot"], [data-scene="ponder"]) .spirit .spirit-mouth, .peeker .spirit .spirit-mouth, .cover .spirit .spirit-mouth, .camera .spirit .spirit-mouth { opacity: 0; }
+#stage:is([data-scene="shoot"], [data-scene="ponder"]) .spirit.is-ready .spirit-eyes, .peeker .spirit.is-ready .spirit-eyes, .cover .spirit.is-ready .spirit-eyes, .camera .spirit.is-ready .spirit-eyes { opacity: 1; }
+/* a blink: the light goes out of the eyes for a moment */
+.spirit.is-blink .spirit-eyes img { filter: brightness(0.12) contrast(1.4); scale: 1 0.9; }
+/* 깨우기: everything redder and harder, the mouth opens wider (actor.js) */
+.spirit.is-hot .spirit-mouth canvas { filter: contrast(1.3) saturate(0.7) sepia(0.4) hue-rotate(-22deg) brightness(0.85); }
+.spirit.is-hot .spirit-eyes img { filter: contrast(1.35) saturate(1.6) sepia(0.5) hue-rotate(-30deg) brightness(0.9); }
+.spirit.is-hot:not(.is-instant) { animation: wake 0.9s steps(6) 1; }
 @keyframes wake { 0% { filter: brightness(3) contrast(2); } 30% { filter: brightness(0.2); } 60% { filter: brightness(1.8) hue-rotate(-30deg); } 100% { filter: none; } }
-/* the machine loses her for a moment */
-.spirit-ghost { mix-blend-mode: screen; }
-.spirit-ghost.r { filter: brightness(0.9) sepia(1) saturate(6) hue-rotate(-50deg); }
-.spirit-ghost.c { filter: brightness(0.9) sepia(1) saturate(6) hue-rotate(140deg); }
-.spirit.is-glitch .spirit-ghost { opacity: 0.55; }
-.spirit.is-glitch .spirit-ghost.r { translate: 1.4% 0; clip-path: inset(18% 0 52% 0); }
-.spirit.is-glitch .spirit-ghost.c { translate: -1.4% 0; clip-path: inset(46% 0 30% 0); }
-.spirit.is-glitch .spirit-frame { clip-path: polygon(0 0, 100% 0, 100% 38%, 97% 38%, 97% 44%, 100% 44%, 100% 100%, 0 100%, 0 61%, 2.5% 61%, 2.5% 66%, 0 66%); }
+/* the machine loses it for a moment: torn sideways in bands */
+.spirit.is-glitch .spirit-mouth, .spirit.is-glitch .spirit-eyes { clip-path: polygon(0 0, 100% 0, 100% 38%, 96% 38%, 96% 46%, 100% 46%, 100% 100%, 0 100%, 0 62%, 3% 62%, 3% 68%, 0 68%); filter: hue-rotate(160deg) saturate(3) brightness(1.4); translate: calc(-50% + 1.2%) -50%; }
 
-/* ---- the room, once she is there: no drawn things, only dark, smoke and a little candle light ---- */
+/* ---- the room: no drawn things, only dark and smoke ---- */
 .has-spirit .decor, .has-spirit .room { display: none; }
-.has-spirit .scene { background:
-  radial-gradient(60rem 46rem at 46rem 92rem, rgba(255, 150, 70, 0.16), transparent 70%),
-  radial-gradient(90rem 70rem at 46rem 50rem, rgba(60, 20, 14, 0.55), transparent 72%), #050303; }
+.has-spirit .scene { background: radial-gradient(90rem 70rem at 46rem 52rem, rgba(60, 20, 14, 0.4), transparent 72%), #040202; }
 .has-spirit .scene .actor::before, .has-spirit .scene .actor::after { content: ""; position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; filter: blur(5rem); }
-/* smoke rising past her */
-.has-spirit .scene .actor::before { left: 8%; bottom: 14%; width: 30%; height: 70%; background: radial-gradient(closest-side, rgba(210, 200, 190, 0.12), transparent); animation: fume 16s ease-in-out infinite; }
-.has-spirit .scene .actor::after { right: 4%; bottom: 18%; width: 26%; height: 60%; background: radial-gradient(closest-side, rgba(210, 200, 190, 0.09), transparent); animation: fume 21s ease-in-out -7s infinite; }
+.has-spirit .scene .actor::before { left: 8%; bottom: 14%; width: 30%; height: 70%; background: radial-gradient(closest-side, rgba(210, 200, 190, 0.1), transparent); animation: fume 16s ease-in-out infinite; }
+.has-spirit .scene .actor::after { right: 4%; bottom: 18%; width: 26%; height: 60%; background: radial-gradient(closest-side, rgba(210, 200, 190, 0.08), transparent); animation: fume 21s ease-in-out -7s infinite; }
 @keyframes fume { 0% { translate: 0 10%; opacity: 0; } 30% { opacity: 1; } 100% { translate: 6rem -40%; opacity: 0; scale: 1.5 1.3; } }
-/* the candle the light comes from, flickering on her; the film grain a little stronger */
-.has-spirit .spirit.is-ready { animation: candle 3.4s steps(1) infinite; }
-@keyframes candle { 0% { filter: brightness(1); } 12% { filter: brightness(0.82); } 14% { filter: brightness(1); } 47% { filter: brightness(0.9); } 52% { filter: brightness(1.04); } 80% { filter: brightness(0.76); } 83% { filter: brightness(1); } }
+/* a light that is not there flickers on it; the film grain a little stronger */
+.has-spirit .spirit.is-ready:not(.is-hot) { animation: flicker 3.4s steps(1) infinite; }
+@keyframes flicker { 0% { filter: brightness(1); } 12% { filter: brightness(0.8); } 14% { filter: brightness(1); } 47% { filter: brightness(0.9); } 52% { filter: brightness(1.05); } 80% { filter: brightness(0.74); } 83% { filter: brightness(1); } }
 .has-spirit .scene::before { opacity: 0.1; }
-.has-spirit .table { background: linear-gradient(180deg, #1d0f0a, #080403 60%); box-shadow: -50rem 0 0 #0a0504, 0 -1rem 4rem rgba(0, 0, 0, 0.8); border-radius: 0; }
-.has-spirit .table::before { background: linear-gradient(90deg, transparent, rgba(255, 160, 80, 0.28) 40%, transparent 80%); height: 0.4rem; }
-/* the start screen: her face in the dark instead of the moon */
-.has-spirit .peeker { width: 40rem; height: 34rem; border-radius: 0; background: none; }
-.has-spirit .peeker .spirit-frame { position: absolute; inset: 0; aspect-ratio: auto; height: auto; -webkit-mask-image: radial-gradient(ellipse 46% 50% at 50% 46%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 46% 50% at 50% 46%, #000 50%, transparent 100%); }
-.has-spirit .peeker .spirit-face { object-fit: cover; object-position: 50% 26%; }
+/* the start screen: the eyes in the dark */
+.has-spirit .peeker { width: 72rem; height: 26rem; border-radius: 0; background: none; overflow: visible; }
 
-/* ---- the screen she lives in: scan lines, a rolling bar, a slow flicker (always on) ---- */
+/* ---- the screen it lives in: scan lines, a rolling bar (always on) ---- */
 body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, transparent 0 40%, rgba(255, 255, 255, 0.025) 48%, transparent 56%) 0 0 / 100% 300%;
@@ -63,15 +52,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-eve
 @keyframes roll { to { background-position: 0 0, 0 300%; } }
 body.hot::after { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 3px),
   linear-gradient(180deg, transparent 0 40%, rgba(255, 40, 20, 0.06) 48%, transparent 56%) 0 0 / 100% 300%; animation-duration: 3s; }
-@media (prefers-reduced-motion: reduce) { .spirit-face, .spirit-eye, body::after, .has-spirit .spirit.is-ready { animation: none; } .spirit.is-glitch .spirit-frame { clip-path: none; } .spirit.is-glitch .spirit-ghost { opacity: 0; } }
-/* the phone page (m/): no red disc or desk behind the photograph */
+@media (prefers-reduced-motion: reduce) { .spirit-mouth, .spirit-eyes, body::after, .has-spirit .spirit.is-ready { animation: none; } .spirit.is-glitch :is(.spirit-mouth, .spirit-eyes) { clip-path: none; filter: none; } }
+/* the phone page (m/): no red disc or desk */
 .has-spirit .stage .dot, .has-spirit .stage .desk { display: none; }
-.has-spirit .stage .spirit-frame { height: 100%; }
 .has-spirit .stage .actor { height: 100%; }
 
 /* ================= a realistic screen: no stickers, no paper charms, no bouncing ================= */
 .has-spirit { --hair: rgba(233, 221, 199, 0.16); --glow: 0 0 2.4rem rgba(255, 170, 90, 0.35); }
-.has-spirit #stage .actor { top: 0; left: 4rem; width: 88rem; height: 108rem; }
+.has-spirit #stage .actor { top: 6rem; left: 2rem; width: 92rem; height: 96rem; }
 .has-spirit #stage .table { display: none; }
 /* what she says: words in the dark above her head, not a speech balloon */
 .has-spirit #stage .bubble { top: 3.4rem; left: 6rem; width: 84rem; min-height: 0; padding: 0; justify-content: center; text-align: center; background: none; box-shadow: none; border-radius: 0;
