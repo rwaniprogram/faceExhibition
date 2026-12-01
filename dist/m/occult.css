@@ -57,3 +57,10 @@ em { background: linear-gradient(transparent 60%, rgba(181, 48, 42, 0.55) 60% 94
 .poll.is-done { background: var(--talisman); }
 .han { font-family: var(--title); color: #c0473c; }
 .how-words p.how-foot.limit { color: #d08a5c; }
+/* the birth date */
+.birth-row { justify-content: center; gap: 6px; padding: 8px 12px; }
+.birth { width: 3.2em; height: 42px; border-radius: 3px; background: var(--talisman); color: var(--talisman-ink); text-align: center; font-family: var(--title); font-size: 18px; outline: none; }
+.birth:first-child { width: 4.4em; }
+.birth:focus { box-shadow: 0 0 0 3px var(--lime); }
+.birth-hour { display: block; width: 100%; margin-top: 8px; height: 46px; padding: 0 12px; border-radius: 4px; background: #1d1314; color: var(--ink); border: 1px solid #3a1d1b; font: inherit; font-size: 15px; }
+.card .pillars { font-family: var(--title); letter-spacing: 0.1em; color: #8a1d14; font-size: 15px; }

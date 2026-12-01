@@ -10,6 +10,8 @@ import { howSections, followScroll } from "../talk/how-page.js";
 import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../talk/capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
+import { sajuOf, HOURS } from "../talk/saju.js";
+import { sajuLines, pillarText } from "../talk/saju-lines.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement } from "../collect.js";
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
@@ -24,7 +26,7 @@ const collect = params.get("collect") === "off" ? "" : params.get("collect") || 
 const page = document.querySelector("#page");
 const master = createCharacter();
 let content = null;
-let visitor = { age: null, gender: null, name: "", face: null };
+let visitor = { saju: null, age: null, gender: null, name: "", face: null };
 let run = 0;
 let watcher = null;
 let unfollow = () => {}; // stops the explanation following the scroll
@@ -50,7 +52,7 @@ function show(...nodes) {
 }
 
 function start() {
-  visitor = { age: null, gender: null, name: "", face: null };
+  visitor = { saju: null, age: null, gender: null, name: "", face: null };
   const how = h("section", "how", ...howSections(ask)); // how a reading is made, below
   show(h("section", "cover",
     h("p", "team", "이음 | IUM"),
@@ -77,7 +79,14 @@ function ask() {
   const go = h("button", "cta", "얼굴 보여 주기");
   go.type = "submit";
   go.disabled = true;
-  const ready = () => { go.disabled = !(visitor.age && visitor.gender && input.value.trim()); };
+  // the birth date: the age decade the readings use comes from it
+  const num = (max, holder, label) => { const x = h("input", "birth"); Object.assign(x, { type: "text", inputMode: "numeric", maxLength: max, placeholder: holder, autocomplete: "off" }); x.setAttribute("aria-label", label); x.addEventListener("input", () => { x.value = x.value.replace(/\D/g, ""); ready(); }); return x; };
+  const by = num(4, "1999", "태어난 해"); const bm = num(2, "3", "태어난 달"); const bd = num(2, "14", "태어난 날");
+  const hour = h("select", "birth-hour"); hour.setAttribute("aria-label", "태어난 시");
+  hour.append(new Option("태어난 시는 몰라요", ""), ...HOURS.map((x) => new Option(`${x.label} (${x.from}부터)`, String(x.mid))));
+  hour.addEventListener("change", () => ready());
+  const birth = () => { const at = hour.value === "" ? null : Number(hour.value); const sj = sajuOf({ year: Number(by.value), month: Number(bm.value), day: Number(bd.value), hour: at, minute: at === null ? 0 : 30 }); return sj && sj.age >= 10 ? sj : null; };
+  const ready = () => { visitor.saju = birth(); visitor.age = visitor.saju ? Math.min(50, Math.max(20, Math.floor(visitor.saju.age / 10) * 10)) : null; go.disabled = !(visitor.saju && visitor.gender && input.value.trim()); };
   const pick = (title, key, options) => {
     const row = h("div", "chips");
     for (const [label, value] of options) {
@@ -98,7 +107,7 @@ function ask() {
   // for whoever would rather not type: a name is filled in (press again for another)
   const any = button("any", () => { input.value = anyName(input.value); input.dispatchEvent(new Event("input")); master.pose("write"); }, "아무 이름으로 불러 주세요");
   const form = h("form", "ask",
-    pick("나이대", "age", [["20대", 20], ["30대", 30], ["40대", 40], ["50대", 50]]),
+    h("div", "field", h("h2", "", "태어난 날 (양력)"), h("div", "sentence birth-row", by, h("span", "", "년"), bm, h("span", "", "월"), bd, h("span", "", "일")), hour, h("p", "small", "생년월일은 저장하지 않아요")),
     pick("성별", "gender", [["여성", "female"], ["남성", "male"]]),
     h("div", "field", h("h2", "", "이름"), h("label", "sentence", h("span", "", "저는"), input, tail), h("p", "small", "이름은 저장하지 않아요"), any),
     go,
@@ -106,10 +115,17 @@ function ask() {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     visitor.name = input.value.replace(/[⟦⟧]/g, "").trim().slice(0, 10).replace(/(?<=..)님$/, "");
-    if (visitor.age && visitor.gender && visitor.name) shoot();
+    if (visitor.saju && visitor.gender && visitor.name) shoot();
   });
   show(stageOf("mid"), bubble, form);
   master.pose("listen");
+}
+
+/** The four pillars go in before the closing advice. */
+function withSaju(lines, topic, who) {
+  const out = [...lines];
+  out.splice(Math.max(0, out.length - 1), 0, ...sajuLines(visitor.saju, topic, who));
+  return out;
 }
 
 async function shoot() {
@@ -172,15 +188,15 @@ function result() {
     part("peek", `${who}님, 다 봤어요.`, "hello",
       photoCard(visitor.face), h("h2", "", `${who}님은`), h("p", "headline", me.headline), h("div", "tags", ...me.traits.map((t) => h("span", "", t))), h("p", "down", "아래로 내려 보세요 ↓")),
     ...TOPICS.map((topic, i) => part(["think", "write", "listen", "sky", "push"][i], `${topic.note} 이야기예요.`, "topic",
-      h("h2", "", topic.note), ...answer(reading, topic.id, who).lines.map((l, k, all) => marked("p", k === all.length - 1 ? "say advice" : "say", l)))),
+      h("h2", "", topic.note), ...withSaju(answer(reading, topic.id, who).lines, topic.id, who).map((l, k, all) => marked("p", k === all.length - 1 ? "say advice" : "say", l)))),
     part("listen", CLOSING_SPOKEN[0], "closing",
       h("h2", "", "마지막 한마디"), h("p", "mean", CLOSING_QUOTE.meaning), h("p", "han", CLOSING_QUOTE.han), h("p", "reading", CLOSING_QUOTE.ko),
       ...CLOSING_SPOKEN.slice(1).map((l, i, all) => marked("p", i >= all.length - 2 ? "word key" : "word", l.replace("{name}", () => who)))),
     part("cheer", "또 오세요... 기다릴게요.", "last",
-      h("div", "card", h("div", "card-top", photoCard(visitor.face), h("div", "", h("small", "", "오늘의 점괘"), h("h2", "", who), h("p", "headline", me.headline))),
+      h("div", "card", h("div", "card-top", photoCard(visitor.face), h("div", "", h("small", "", "오늘의 점괘"), h("h2", "", who), ...(visitor.saju ? [h("p", "pillars", pillarText(visitor.saju))] : []), h("p", "headline", me.headline))),
         h("div", "tags", ...me.traits.map((t) => h("span", "", t))),
         h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
-        h("p", "small", "재미로 보는 관상 풀이예요 · 화면을 캡처해 간직하세요"))),
+        h("p", "small", "재미로 보는 관상·사주 풀이예요 · 화면을 캡처해 간직하세요"))),
     poll,
   ];
   show(top, ...parts);
