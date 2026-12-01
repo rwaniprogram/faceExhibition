@@ -5,6 +5,7 @@
 // Without mouth.jpg the drawn character (character.js) is used, as before.
 // ARTIFICIAL: every movement and effect here (how the jaw opens, the floating, the glitches).
 import { createCharacter } from "./character.js";
+import { createMouthRenderer } from "./mouth-gl.js";
 
 const BASE = new URL("./halmae/", import.meta.url).href;
 // the line between the lips in mouth.jpg, as fractions of its width and height (left corner to right)
@@ -25,7 +26,7 @@ export function createActor() {
   root.className = "spirit";
   root.setAttribute("aria-hidden", "true");
   const mouthBox = document.createElement("div"); mouthBox.className = "spirit-mouth";
-  const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 800;
+  const canvas = document.createElement("canvas");
   mouthBox.append(canvas);
   const eyesBox = document.createElement("div"); eyesBox.className = "spirit-eyes";
   const eyes = new Image(); eyes.alt = ""; eyes.decoding = "async"; eyes.src = `${BASE}eyes.jpg`;
@@ -42,25 +43,52 @@ export function createActor() {
     root.classList.add("is-drawn");
     root.replaceChildren(inner.el);
   };
-  mouth.onload = () => { root.classList.add("is-ready"); document.documentElement.classList.add("has-spirit"); requestAnimationFrame(frame); };
+  mouth.onload = () => { root.classList.add("is-ready"); document.documentElement.classList.add("has-spirit"); start(); };
   mouth.src = `${BASE}mouth.jpg`;
 
-  // the jaw: `open` follows `goal`, which jumps about while words come out
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width; const H = canvas.height; const STRIP = 12;
-  let open = 0; let goal = 0; let nextAt = 0; let last = 0;
-  function draw() {
+  // The jaw, as speech: one syllable after another, each with its own vowel shape (how far the jaw
+  // drops, and whether the lips spread or round), a closed lip now and then (ㅁ, ㅂ, ㅍ), and a short rest
+  // between words. The shape is followed with a spring, so the jaw overshoots a little and settles,
+  // as a real one does. Not talking: the lips stay a little apart and move with the breath.
+  // ARTIFICIAL: the shapes, the timing and the spring.
+  const SHAPES = [[0.95, -0.15, 5], [0.62, 0.55, 3], [0.38, 0.95, 3], [0.66, -0.75, 3], [0.42, -1, 2], [0.5, 0.15, 3], [0, 0, 2]];
+  const pickShape = () => { let n = Math.random() * SHAPES.reduce((s, x) => s + x[2], 0); for (const sh of SHAPES) if ((n -= sh[2]) < 0) return sh; return SHAPES[0]; };
+  let gl = null; let ctx = null;
+  const state = { open: 0, wide: 0, vOpen: 0, vWide: 0, goalOpen: 0, goalWide: 0 };
+  let nextAt = 0; let last = 0; let syllables = 0;
+  function speak(t) {
+    if (t < nextAt) return;
+    syllables += 1;
+    if (syllables > 2 + Math.random() * 4 && Math.random() < 0.35) { // the end of a word
+      syllables = 0; state.goalOpen = 0.08; state.goalWide = 0; nextAt = t + 0.12 + Math.random() * 0.16; return;
+    }
+    const [o, w] = pickShape();
+    const loud = hot ? 1.15 : 0.9;
+    state.goalOpen = Math.min(1, o * loud * (0.75 + Math.random() * 0.4)); state.goalWide = w * (0.7 + Math.random() * 0.3);
+    nextAt = t + (o === 0 ? 0.08 : 0.13 + Math.random() * 0.09);
+  }
+  // for checking the shapes by eye: ?mouth=<open>,<wide> holds one
+  const held = new URLSearchParams(location.search).get("mouth")?.split(",").map(Number);
+  function step(dt, t) {
+    if (held) { state.goalOpen = held[0]; state.goalWide = held[1] ?? 0; }
+    else if (talking) speak(t);
+    if (!held && !talking) { state.goalOpen = 0.04 + 0.03 * Math.sin(t * 1.3); state.goalWide = 0; }
+    // a spring a little under critical damping: quick, with a small overshoot
+    const k = 620; const damp = 40;
+    for (const [x, v, g] of [["open", "vOpen", "goalOpen"], ["wide", "vWide", "goalWide"]]) {
+      state[v] += (k * (state[g] - state[x]) - damp * state[v]) * dt;
+      state[x] += state[v] * dt;
+    }
+    state.open = Math.max(-0.02, Math.min(1.1, state.open));
+  }
+  function draw2d() { // without WebGL: the old way, strips of the picture moved down
+    const W = canvas.width; const H = canvas.height; const STRIP = 12; const open = Math.max(0, state.open);
     ctx.clearRect(0, 0, W, H);
     const down = open * 0.17 * H; const up = open * 0.035 * H;
-    // the dark inside, between where the lips now are
     ctx.beginPath();
     for (let x = LEFT * W; x <= RIGHT * W; x += STRIP) { const f = x / W; ctx.lineTo(x, lipAt(f) * H - up * opening(f) - 2); }
     for (let x = RIGHT * W; x >= LEFT * W; x -= STRIP) { const f = x / W; ctx.lineTo(x, lipAt(f) * H + down * opening(f) + 3); }
-    ctx.closePath();
-    const cave = ctx.createRadialGradient(W / 2, 0.45 * H, 0, W / 2, 0.45 * H, 0.38 * W);
-    cave.addColorStop(0, hot ? "#1a0000" : "#060202"); cave.addColorStop(1, hot ? "#4a0806" : "#2a0d0b");
-    ctx.fillStyle = cave; ctx.fill();
-    // the lower lip and the chin come down, the upper lip lifts a little; one narrow strip at a time
+    ctx.closePath(); ctx.fillStyle = hot ? "#2a0503" : "#0b0403"; ctx.fill();
     const sx = mouth.naturalWidth / W; const sy = mouth.naturalHeight / H;
     for (let x = 0; x < W; x += STRIP) {
       const f = (x + STRIP / 2) / W; const line = lipAt(f) * H; const o = opening(f);
@@ -71,11 +99,17 @@ export function createActor() {
   function frame(ms) {
     if (inner) return;
     const t = ms / 1000;
-    if (talking && t > nextAt) { goal = Math.random() < 0.18 ? 0.05 : 0.25 + Math.random() * (hot ? 0.95 : 0.7); nextAt = t + 0.07 + Math.random() * 0.13; }
-    if (!talking) goal = 0;
-    const k = 1 - Math.exp(-(t - last) * (goal > open ? 22 : 14)); last = t;
-    const before = open; open += (goal - open) * (Number.isFinite(k) ? k : 1);
-    if (Math.abs(open - before) > 0.002 || open > 0.002 || !draw.done) { draw(); draw.done = true; }
+    const dt = Math.min(0.05, Math.max(0, t - last || 0.016)); last = t;
+    // the spring is stepped in small pieces so that it stays steady on a slow frame
+    for (let left = dt; left > 0; left -= 0.008) step(Math.min(0.008, left), t);
+    if (gl) gl.draw({ open: Math.max(0, state.open), wide: state.wide, hot, time: t });
+    else draw2d();
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    canvas.width = mouth.naturalWidth; canvas.height = mouth.naturalHeight;
+    try { gl = createMouthRenderer(canvas, mouth, LIP); } catch (error) { console.warn(error); gl = null; }
+    if (!gl) ctx = canvas.getContext("2d");
     requestAnimationFrame(frame);
   }
 
@@ -97,7 +131,7 @@ export function createActor() {
   return {
     el: root,
     desk(y) { deskY = y; inner?.desk(y); },
-    mood(on, instant = false) { hot = on; root.classList.toggle("is-hot", on); root.classList.toggle("is-instant", instant); inner?.mood(on, instant); draw.done = false; },
+    mood(on, instant = false) { hot = on; root.classList.toggle("is-hot", on); root.classList.toggle("is-instant", instant); inner?.mood(on, instant); },
     pose(next) { name = next; inner?.pose(next); root.dataset.pose = next; },
     talk(on) { talking = on; inner?.talk(on); },
   };
