@@ -64,3 +64,16 @@ em { background: linear-gradient(transparent 60%, rgba(181, 48, 42, 0.55) 60% 94
 .birth:focus { box-shadow: 0 0 0 3px var(--lime); }
 .birth-hour { display: block; width: 100%; margin-top: 8px; height: 46px; padding: 0 12px; border-radius: 4px; background: #1d1314; color: var(--ink); border: 1px solid #3a1d1b; font: inherit; font-size: 15px; }
 .card .pillars { font-family: var(--title); letter-spacing: 0.1em; color: #8a1d14; font-size: 15px; }
+/* once the photograph is there (talk/real.css): film titles instead of paper and stickers */
+.has-spirit body { background: #040202; }
+.has-spirit .cover h1 { text-shadow: 0 0 24px #000; }
+.has-spirit .cover h1 .mark { background: none; box-shadow: none; padding: 0; color: #c23a2c; }
+.has-spirit .cta, .has-spirit .how-start { background: none; color: #e9ddc7; border-top: 1px solid rgba(233, 221, 199, 0.2); border-bottom: 1px solid rgba(233, 221, 199, 0.2); border-radius: 0; box-shadow: none; letter-spacing: 0.16em; }
+.has-spirit .bubble, .has-spirit .said { background: none; color: #efe4cf; box-shadow: none; font-family: var(--title); text-shadow: 0 2px 8px #000; }
+.has-spirit .say { background: none; border-left: 1px solid rgba(233, 221, 199, 0.18); box-shadow: none; }
+.has-spirit .say.advice { background: none; border-left: 2px solid rgba(227, 164, 106, 0.6); }
+.has-spirit .chip, .has-spirit .poll-chip, .has-spirit .sentence, .has-spirit .plain, .has-spirit .any, .has-spirit .birth-hour { background: none; border: 0; border-bottom: 1px solid rgba(233, 221, 199, 0.2); border-radius: 0; box-shadow: none; }
+.has-spirit .chip.is-on { background: none; color: #ffcf96; border-bottom-color: #ffcf96; }
+.has-spirit .birth, .has-spirit .name { background: none; color: #efe4cf; border-bottom: 1px solid rgba(227, 164, 106, 0.6); border-radius: 0; }
+.has-spirit .topic h2, .has-spirit .closing h2, .has-spirit .survey h2, .has-spirit .tags span { background: none; color: #e3a46a; rotate: 0deg; padding-left: 0; }
+.has-spirit .top { background: rgba(4, 2, 2, 0.92); }
