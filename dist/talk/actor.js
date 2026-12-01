@@ -63,7 +63,7 @@ export function createActor() {
       syllables = 0; state.goalOpen = 0.08; state.goalWide = 0; nextAt = t + 0.12 + Math.random() * 0.16; return;
     }
     const [o, w] = pickShape();
-    const loud = hot ? 1.15 : 0.9;
+    const loud = hot ? 1.2 : 1.0;
     state.goalOpen = Math.min(1, o * loud * (0.75 + Math.random() * 0.4)); state.goalWide = w * (0.7 + Math.random() * 0.3);
     nextAt = t + (o === 0 ? 0.08 : 0.13 + Math.random() * 0.09);
   }

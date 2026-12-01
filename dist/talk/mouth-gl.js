@@ -52,7 +52,7 @@ void main() {
   float line = lipY(sx);
   float lip = bump(sx, L + 0.01, R - 0.01, 1.25 + 0.55 * Wd);
   float jaw = bump(sx, L - 0.14, R + 0.14, 1.2);
-  float drop = A * 0.27; float lift = A * 0.06;
+  float drop = A * 0.32; float lift = A * 0.07;
   float upB = line - lift * lip; float loB = line + drop * lip;
   float gap = max(loB - upB, 0.0001);
   float k = clamp((p.y - upB) / gap, 0.0, 1.0);
