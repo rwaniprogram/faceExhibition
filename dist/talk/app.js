@@ -14,7 +14,8 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createActor as createCharacter } from "./door.js";
+import { createActor as createCharacter } from "./prophet.js";
+import { createEye } from "./eye.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
@@ -100,14 +101,18 @@ function build() {
   const table = h("div", "table");
   const promise = h("p", "promise", "얼굴 사진과 영상은 남기지 않소 · 비율 숫자와 촬영 상태만 이름 없이 모으오");
   // The start screen covers the whole window until the button is pressed.
-  const floaters = ["性 格", "財 物", "時 運", "緣 分", "命", "福"].map((w, i) => h("span", `float f${i}`, w));
-  const title = h("h1", "", h("span", "", "당신의 미래를"), h("span", "mark", "보여드립니다"));
+  // the start screen, set like the cover of an old book: a question in large grey letters, an engraved
+  // eye that watches, the title, the questions it answers, and a black band with the way in
+  const ghost = h("p", "ghost", h("span", "", "What will"), h("span", "", "become of you?"));
+  const eye = h("div", "eye", createEye());
+  const asks = h("p", "asks", "그대는 어떤 사람이오? 재물은 언제 오오? 인연은 어디에 있소?", h("br", ""), "그대의 때는 언제이며, 무엇을 조심해야 하오?");
+  const title = h("h1", "", h("span", "", "당신의 미래를 보여드립니다"));
   // the grandfather waves from above the title, so that the start screen is not bare
   host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
   toggle = button("taste", () => setHot(!mood.hot), "");
   toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-label", "깨우기");
   toggle.append(h("span", "", "달래기"), h("i", ""), h("span", "", "깨우기"));
-  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), toggle, ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "들어가기")));
+  const cover = h("div", "cover", toggle, ghost, h("div", "cover-mid", eye, h("p", "lead", "얼굴을 읽고, 태어난 날을 짚어 그대가 누구인지 말하오"), title, asks), h("div", "band", h("p", "team", "이음 | IUM"), button("cta", () => notice(), "들어가기"), h("p", "band-note", "관상 · 사주")));
   // shown for a moment on an empty page, between the start screen and the first question
   const notes = h("div", "notice", ...["촛불 하나 탈 동안이오 · 약 3분", "얼굴 사진은 남기지 않소", "얼굴 비율 숫자와 촬영 상태만 이름 없이 모으오"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   document.body.append(cover, notes);
