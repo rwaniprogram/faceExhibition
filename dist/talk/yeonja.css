@@ -1,6 +1,7 @@
 /* 예언자: the look laid over style.css, after old books of prophecy and painted icons: a cover of
-   off-white paper with an engraved eye and large grey letters, then a room of aged gesso where a
-   prophet sits in a gold arch (prophet.js) and his words are written on an unrolled scroll.
+   off-white paper with the prophet's painted face and large grey letters, then a room of aged gesso
+   where the prophet, a real painting that lives (painted.js), hangs in a gilded frame and his words
+   are written on an unrolled scroll.
    Song Myung for titles, Gowun Batang for what is said (dist/fonts/occult, SIL OFL).
    Motion: words come out one by one; nothing bounces.
    ARTIFICIAL: every colour, size and timing here. */
@@ -28,14 +29,17 @@ em { font-weight: 700; background: none; padding: 0; color: var(--red); }
 .scene { background: var(--cracks), var(--grain), radial-gradient(ellipse at 50% 40%, #efe6d1, var(--gesso) 55%, #cdbd9c 100%); background-size: 420px, 300px, 100%; }
 .decor, .peeker, .taste, .to-phone { display: none !important; }
 
-/* the gold arch where the prophet sits, as in an icon */
-.scene::before { content: ""; position: absolute; z-index: 1; left: 7rem; top: 3rem; width: 84rem; height: 72rem; border-radius: 42rem 42rem 0.6rem 0.6rem;
-  background: var(--cracks), var(--gold); background-size: 420px, 100%;
-  box-shadow: inset 0 0 0 0.8rem rgba(110, 42, 30, 0.85), inset 0 0 0 1.1rem var(--gold-1), inset 0 0 6rem rgba(90, 60, 20, 0.45), 0 1.4rem 4rem rgba(70, 50, 25, 0.35); }
-.actor { left: 11.5rem; top: 7rem; width: 75rem; height: 84.4rem; z-index: 4; }
-/* the desk: a red cloth with a gold edge */
-.table { display: block; z-index: 3; left: 5rem; width: 88rem; top: 73rem; bottom: auto; height: 8.6rem; border-radius: 0.4rem; box-shadow: 0 1.6rem 3rem rgba(70, 40, 20, 0.35); background: linear-gradient(180deg, var(--gold-2) 0 0.6rem, #8e2f22 0.6rem, #6e2219 100%); }
-.table::before { content: none; }
+/* the prophet: a real painting (painted.js), in a gilded frame with an arched top, hung in the
+   light of a candle; nothing drawn over it */
+.actor { left: 12rem; top: 2.4rem; width: 72rem; height: auto; z-index: 4; padding: 1.8rem; border-radius: 37rem 37rem 0.6rem 0.6rem;
+  background: var(--grain), linear-gradient(160deg, #7d5a22 0%, #d9b45e 18%, #a07a32 36%, #e6c877 55%, #8f6a26 78%, #c59c48 100%); background-size: 300px, 100%;
+  box-shadow: inset 0 0 0 0.25rem rgba(40, 25, 8, 0.7), inset 0 0.4rem 0.8rem rgba(255, 240, 190, 0.45), 0 2.4rem 5rem rgba(50, 32, 14, 0.45), 0 0.4rem 1rem rgba(50, 32, 14, 0.4); }
+.icon { position: relative; overflow: hidden; border-radius: 35rem 35rem 0.3rem 0.3rem; background: #b08b3f; }
+.icon canvas, .icon img { display: block; width: 100%; aspect-ratio: var(--ratio); }
+.icon::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 0.25rem rgba(40, 25, 8, 0.75), inset 0 1.4rem 3rem rgba(40, 25, 8, 0.5); }
+.icon canvas { opacity: 0; transition: opacity 1.4s var(--veil); }
+.icon.is-ready canvas { opacity: 1; }
+.table { display: none; }
 
 /* the scroll on the right: unrolled, a rod at its top and its foot */
 .room { left: 101rem; right: 7rem; top: 7rem; bottom: 12rem; width: auto; height: auto; z-index: 2; border-radius: 0; opacity: 0; transition: opacity 0.9s var(--veil);
@@ -47,7 +51,7 @@ em { font-weight: 700; background: none; padding: 0; color: var(--red); }
 :is([data-scene="ask"], [data-scene="ponder"], [data-scene="menu"], [data-scene="read"], [data-scene="end"]) .room { opacity: 1; }
 
 /* ---------- what he says: under the arch, ink on the gesso ---------- */
-.bubble { left: 6rem; width: 86rem; top: 85rem; min-height: 18rem; align-items: flex-start; justify-content: center; padding: 0 2rem; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: center; scale: 1; transition: opacity 0.5s var(--veil); }
+.bubble { left: 4rem; width: 88rem; top: 86.5rem; min-height: 16rem; align-items: flex-start; justify-content: center; padding: 0 2rem; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: center; scale: 1; transition: opacity 0.5s var(--veil); }
 .bubble::after { display: none; }
 .said { font-family: var(--serif); font-size: 3.6rem; font-weight: 400; line-height: 1.65; text-wrap: balance; }
 .more { font-size: 1.6rem; color: var(--ink-dim); right: auto; left: 50%; translate: -50% 0; bottom: -1rem; }
@@ -159,8 +163,10 @@ em { font-weight: 700; background: none; padding: 0; color: var(--red); }
 .cover { background: var(--grain), var(--cover); color: #3b3734; flex-direction: column; justify-content: flex-start; }
 .ghost { position: absolute; top: 2.4rem; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; font-family: "Gowun Batang", Georgia, serif; font-weight: 700; font-size: 15.5rem; line-height: 0.92; letter-spacing: -0.02em; color: var(--grey); opacity: 0.85; pointer-events: none; animation: veil 2s var(--veil) backwards; }
 .cover-mid { translate: 0 0; margin-top: 8.5rem; gap: 0; }
-.eye { width: 78rem; color: #1b1916; --eye-paper: var(--cover); animation: veil 2.4s var(--veil) 0.4s backwards; }
-.etched-eye { display: block; width: 100%; height: auto; overflow: visible; }
+.eye { width: 38rem; margin-bottom: 2.4rem; position: relative; z-index: 1; padding: 1.1rem; border-radius: 20rem 20rem 0.5rem 0.5rem; animation: veil 2.4s var(--veil) 0.4s backwards;
+  background: var(--grain), linear-gradient(160deg, #7d5a22 0%, #d9b45e 18%, #a07a32 36%, #e6c877 55%, #8f6a26 78%, #c59c48 100%); background-size: 300px, 100%;
+  box-shadow: inset 0 0 0 0.2rem rgba(40, 25, 8, 0.7), inset 0 0.3rem 0.6rem rgba(255, 240, 190, 0.45), 0 2rem 4rem rgba(50, 32, 14, 0.35); }
+.eye .icon { border-radius: 19rem 19rem 0.3rem 0.3rem; }
 .lead { margin-top: 1rem; font-size: 2.5rem; letter-spacing: 0.12em; color: #45403b; animation: veil 1.6s var(--veil) 1.4s backwards; }
 .cover h1 { margin-top: 1.4rem; font-family: var(--title); font-size: 8.6rem; font-weight: 400; letter-spacing: 0.08em; line-height: 1.2; color: #403c39; padding: 0; }
 .cover h1 span { animation: veil-up 2s var(--veil) 1.8s backwards; }

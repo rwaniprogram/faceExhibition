@@ -14,8 +14,7 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createActor as createCharacter } from "./prophet.js";
-import { createEye } from "./eye.js";
+import { createActor as createCharacter } from "./painted.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
@@ -61,7 +60,7 @@ let content = null;
 const fresh = () => ({ saju: null, gender: null, age: null, name: null, shared: false, face: null, reading: null, heard: [], partner: "", couple: null });
 let visitor = fresh();
 let master = null;
-let host = null; // the one waving on the start screen
+let host = null; // the prophet's face on the start screen
 let toggle = null;
 /** What the master says, in the voice of the switch. */
 const tone = (line) => (mood.hot ? SAY[line] ?? line : line);
@@ -101,14 +100,14 @@ function build() {
   const table = h("div", "table");
   const promise = h("p", "promise", "얼굴 사진과 영상은 남기지 않소 · 비율 숫자와 촬영 상태만 이름 없이 모으오");
   // The start screen covers the whole window until the button is pressed.
-  // the start screen, set like the cover of an old book: a question in large grey letters, an engraved
-  // eye that watches, the title, the questions it answers, and a black band with the way in
+  // the start screen, set like the cover of an old book: a question in large grey letters, the
+  // painted face that watches, the title, the questions it answers, and a black band with the way in
   const ghost = h("p", "ghost", h("span", "", "What will"), h("span", "", "become of you?"));
-  const eye = h("div", "eye", createEye());
+  // the prophet's own face, looking at whoever passes (painted.js, the head alone)
+  host = createCharacter({ part: "face" }); host.pose("idle");
+  const eye = h("div", "eye", host.el);
   const asks = h("p", "asks", "그대는 어떤 사람이오? 재물은 언제 오오? 인연은 어디에 있소?", h("br", ""), "그대의 때는 언제이며, 무엇을 조심해야 하오?");
   const title = h("h1", "", h("span", "", "당신의 미래를 보여드립니다"));
-  // the grandfather waves from above the title, so that the start screen is not bare
-  host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
   toggle = button("taste", () => setHot(!mood.hot), "");
   toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-label", "깨우기");
   toggle.append(h("span", "", "달래기"), h("i", ""), h("span", "", "깨우기"));

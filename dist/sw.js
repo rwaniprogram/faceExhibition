@@ -5,7 +5,7 @@
 //
 // VERSION and FILES are written by tools/make-sw.py. Run it before every
 // push (python3 tools/make-sw.py --check says whether it is up to date).
-const VERSION = "26018b029a9c";
+const VERSION = "18949da49d5f";
 const FILES = [
   "./",
   "age.js",
@@ -381,6 +381,7 @@ const FILES = [
   "pairs.js",
   "parts.js",
   "parts.json",
+  "plain.html",
   "poll.js",
   "portrait.js",
   "pose.js",
@@ -398,6 +399,8 @@ const FILES = [
   "talk/capture-room.js",
   "talk/character.js",
   "talk/couple.js",
+  "talk/door.js",
+  "talk/eye.js",
   "talk/face-dots.js",
   "talk/halmae/eyes.jpg",
   "talk/halmae/mouth.jpg",
@@ -407,11 +410,15 @@ const FILES = [
   "talk/how-page.js",
   "talk/how-view.js",
   "talk/how.js",
+  "talk/icon/isaiah-face.jpg",
+  "talk/icon/isaiah.jpg",
   "talk/kit.js",
   "talk/lead.js",
   "talk/mouth-gl.js",
   "talk/occult-fonts.css",
   "talk/occult.css",
+  "talk/painted.js",
+  "talk/prophet.js",
   "talk/qr-phone.svg",
   "talk/real.css",
   "talk/room.js",
@@ -419,6 +426,8 @@ const FILES = [
   "talk/saju.js",
   "talk/spoken.js",
   "talk/style.css",
+  "talk/wolha.css",
+  "talk/yeonja.css",
   "vendor/mediapipe/face_landmarker.task",
   "vendor/mediapipe/hair_segmenter.tflite",
   "vendor/mediapipe/vision_bundle.mjs",
