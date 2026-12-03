@@ -14,16 +14,15 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createActor as createCharacter } from "./painted.js";
-import { createEye } from "./oracle-eye.js";
+import { createEye, createElder } from "./film.js";
 
 // The ones in the room: the eye in the middle that sees through you, and on the two screens at its
 // sides two prophets (painted.js) who speak for it in turn. Same API as one character, so the
 // scenes below need not know: a pose goes to both prophets (the one on the right mirrored, towards
 // the middle), each spoken line to one of them, and while a line is spoken the eye stares.
 function createChoir() {
-  const left = createCharacter({ figure: "isaiah", part: "screen" });
-  const right = createCharacter({ figure: "ezekiel", part: "screen", mirror: true });
+  const left = createElder({ name: "saint-l" });
+  const right = createElder({ name: "saint-r" });
   const eye = createEye();
   let lines = 0;
   return {
@@ -33,8 +32,8 @@ function createChoir() {
     pose(name) { left.pose(name); right.pose(name); },
     talk(on) {
       eye.stare(on);
-      if (on) { const speaker = lines++ % 2 ? right : left; speaker.talk(true); (speaker === left ? right : left).talk(false); }
-      else { left.talk(false); right.talk(false); }
+      if (on) { const speaker = lines++ % 2 ? right : left, other = speaker === left ? right : left; speaker.talk(true); other.talk(false); other.el.classList.add("is-quiet"); speaker.el.classList.remove("is-quiet"); }
+      else { left.talk(false); right.talk(false); left.el.classList.remove("is-quiet"); right.el.classList.remove("is-quiet"); }
     },
   };
 }
@@ -141,7 +140,7 @@ function build() {
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
   decor.setAttribute("aria-hidden", "true");
-  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "oracle-wrap", master.eye.el), h("div", "actor actor-l", master.left.el), h("div", "actor actor-r", master.right.el), table, bubble, book, choices, mirror, card, enough, promise, h("p", "credit", "그림: 두초, 「이사야와 에스겔 사이의 탄생」(1308–11, 퍼블릭 도메인) · 눈 사진: Kamil Saitov, CC BY 4.0, 색을 바꿈")));
+  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "oracle-wrap", master.eye.el), h("div", "actor actor-l", master.left.el), h("div", "actor actor-r", master.right.el), table, bubble, book, choices, mirror, card, enough, promise, h("p", "credit", "영상: Mixkit 무료 라이선스, 색을 바꿈")));
   ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
 }
