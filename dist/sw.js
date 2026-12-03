@@ -5,7 +5,7 @@
 //
 // VERSION and FILES are written by tools/make-sw.py. Run it before every
 // push (python3 tools/make-sw.py --check says whether it is up to date).
-const VERSION = "6a6e7eccf2f2";
+const VERSION = "ecc300fd5644";
 const FILES = [
   "./",
   "age.js",
@@ -410,13 +410,17 @@ const FILES = [
   "talk/how-page.js",
   "talk/how-view.js",
   "talk/how.js",
+  "talk/icon/eye.jpg",
+  "talk/icon/ezekiel.jpg",
   "talk/icon/isaiah-face.jpg",
   "talk/icon/isaiah.jpg",
   "talk/kit.js",
   "talk/lead.js",
   "talk/mouth-gl.js",
+  "talk/nun.css",
   "talk/occult-fonts.css",
   "talk/occult.css",
+  "talk/oracle-eye.js",
   "talk/painted.js",
   "talk/prophet.js",
   "talk/qr-phone.svg",

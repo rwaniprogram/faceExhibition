@@ -15,6 +15,29 @@ import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createActor as createCharacter } from "./painted.js";
+import { createEye } from "./oracle-eye.js";
+
+// The ones in the room: the eye in the middle that sees through you, and on the two screens at its
+// sides two prophets (painted.js) who speak for it in turn. Same API as one character, so the
+// scenes below need not know: a pose goes to both prophets (the one on the right mirrored, towards
+// the middle), each spoken line to one of them, and while a line is spoken the eye stares.
+function createChoir() {
+  const left = createCharacter({ figure: "isaiah", part: "screen" });
+  const right = createCharacter({ figure: "ezekiel", part: "screen", mirror: true });
+  const eye = createEye();
+  let lines = 0;
+  return {
+    left, right, eye, el: left.el,
+    desk() {},
+    mood(on, instant) { left.mood(on, instant); right.mood(on, instant); eye.mood(on); },
+    pose(name) { left.pose(name); right.pose(name); },
+    talk(on) {
+      eye.stare(on);
+      if (on) { const speaker = lines++ % 2 ? right : left; speaker.talk(true); (speaker === left ? right : left).talk(false); }
+      else { left.talk(false); right.talk(false); }
+    },
+  };
+}
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
@@ -85,7 +108,7 @@ let how = null; // the explanation below the start screen (how-view.js)
 
 // ---------- the room ----------
 function build() {
-  master = createCharacter();
+  master = createChoir();
   const bubble = h("div", "bubble");
   const text = h("p", "said");
   bubble.append(text, h("span", "more", "▼"));
@@ -103,8 +126,8 @@ function build() {
   // the start screen, set like the cover of an old book: a question in large grey letters, the
   // painted face that watches, the title, the questions it answers, and a black band with the way in
   const ghost = h("p", "ghost", h("span", "", "What will"), h("span", "", "become of you?"));
-  // the prophet's own face, looking at whoever passes (painted.js, the head alone)
-  host = createCharacter({ part: "face" }); host.pose("idle");
+  // the eye, looking at whoever passes
+  host = createEye();
   const eye = h("div", "eye", host.el);
   const asks = h("p", "asks", "그대는 어떤 사람이오? 재물은 언제 오오? 인연은 어디에 있소?", h("br", ""), "그대의 때는 언제이며, 무엇을 조심해야 하오?");
   const title = h("h1", "", h("span", "", "당신의 미래를 보여드립니다"));
@@ -118,7 +141,7 @@ function build() {
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
   decor.setAttribute("aria-hidden", "true");
-  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
+  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "oracle-wrap", master.eye.el), h("div", "actor actor-l", master.left.el), h("div", "actor actor-r", master.right.el), table, bubble, book, choices, mirror, card, enough, promise, h("p", "credit", "그림: 두초, 「이사야와 에스겔 사이의 탄생」(1308–11, 퍼블릭 도메인) · 눈 사진: Kamil Saitov, CC BY 4.0, 색을 바꿈")));
   ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
 }

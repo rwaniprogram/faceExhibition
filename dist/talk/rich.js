@@ -68,13 +68,14 @@ function air(now) {
   flicker = 0.55 + 0.45 * noise(t * 1.3, 2);
   root.style.setProperty("--flicker", flicker.toFixed(3));
 
-  // shafts of light from high on the left, swaying slowly
+  // shafts of light from high on the left, swaying slowly (fainter in a dark room)
+  const shafts = parseFloat(getComputedStyle(root).getPropertyValue("--shafts")) || 1;
   g.save(); g.globalCompositeOperation = "soft-light";
   for (let i = 0; i < 4; i++) {
     const sway = Math.sin(t * 0.12 + i * 1.7) * W * 0.04;
     const x0 = W * (0.05 + i * 0.13) + sway; const w = W * (0.05 + 0.03 * Math.sin(t * 0.2 + i));
     const grad = g.createLinearGradient(x0, 0, x0 + W * 0.25, H);
-    const a = 0.16 + 0.08 * Math.sin(t * 0.33 + i * 2.1);
+    const a = (0.16 + 0.08 * Math.sin(t * 0.33 + i * 2.1)) * shafts;
     grad.addColorStop(0, `rgba(255, 236, 190, ${a})`); grad.addColorStop(1, "rgba(255, 236, 190, 0)");
     g.fillStyle = grad; g.beginPath(); g.moveTo(x0, -10); g.lineTo(x0 + w, -10); g.lineTo(x0 + w + W * 0.3, H); g.lineTo(x0 + W * 0.3 - w * 0.5, H); g.closePath(); g.fill();
   }
@@ -145,8 +146,9 @@ function placeCandles() {
   const scene = stage.querySelector(".scene"); if (!scene || scene.querySelector(".candle")) return;
   for (const side of ["left", "right"]) scene.append(make("div", `candle candle-${side}`, CANDLE));
   // a turning halo behind the prophet's head, and a sheen that runs round the frame
-  const actor = scene.querySelector(".actor");
-  if (actor && !actor.querySelector(".halo-rays")) { (actor.querySelector(".icon") || actor).append(make("div", "halo-rays")); actor.append(make("div", "frame-sheen")); }
+  for (const actor of scene.querySelectorAll(".actor")) {
+    if (!actor.querySelector(".halo-rays")) { (actor.querySelector(".icon") || actor).append(make("div", "halo-rays")); actor.append(make("div", "frame-sheen")); }
+  }
 }
 function candles(t) {
   document.querySelectorAll(".candle").forEach((c, i) => {
@@ -198,10 +200,10 @@ function dressMirror() {
 
 // ---------- the pointer tilts the painting and the page a little ----------
 function tilt() {
-  const actor = stage.querySelector(".actor"); const room = stage.querySelector(".room");
-  if (!actor) return;
+  const actors = stage.querySelectorAll(".actor"); const room = stage.querySelector(".room");
+  if (!actors.length) return;
   const x = pointer.sx / W - 0.5; const y = pointer.sy / H - 0.5;
-  actor.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`); actor.style.setProperty("--ry", `${(x * 5).toFixed(2)}deg`);
+  actors.forEach((actor) => { actor.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`); actor.style.setProperty("--ry", `${(x * 5).toFixed(2)}deg`); });
   room?.style.setProperty("--rx", `${(-y * 2).toFixed(2)}deg`); room?.style.setProperty("--ry", `${(x * 2.5).toFixed(2)}deg`);
   const scene = stage.querySelector(".scene"); scene?.style.setProperty("--px", `${(x * -1.2).toFixed(2)}rem`); scene?.style.setProperty("--py", `${(y * -0.8).toFixed(2)}rem`);
 }
@@ -215,7 +217,7 @@ function onScene() {
   scene = now;
   stage.classList.remove("is-entering"); void stage.offsetWidth; stage.classList.add("is-entering");
   placeCandles(); dressMirror();
-  const actor = stage.querySelector(".actor");
+  const actor = (stage.querySelector(".oracle-wrap") || stage.querySelector(".actor"));
   if (actor && now !== "attract") { const r = actor.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.22, 26, 0.7); }
   if (now === "card") setTimeout(() => { const c = stage.querySelector(".card")?.getBoundingClientRect(); if (c) { burst(c.left + c.width / 2, c.top + c.height * 0.3, 90, 1.4); } }, 500);
 }
