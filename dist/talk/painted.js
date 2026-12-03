@@ -27,43 +27,27 @@ const PICTURES = {
 };
 const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const VERTEX = `attribute vec2 a; varying vec2 uv; void main() { uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(a, 0.0, 1.0); }`;
-const FRAGMENT = `precision highp float;
-varying vec2 uv;
+// The picture is drawn twice. First flat, with what moves on the body (the breath, the forearm).
+// Then the head, as a mesh in 3D: each point of the head has a depth (a dome for the skull, the
+// nose, the brows and the eye sockets, the beard standing out below), so the head can really turn
+// on the neck, nod and roll; the far cheek folds away, the near side of the hair comes round, and
+// the light on the face changes as it turns. The mesh fades into the flat picture at its edge, so
+// no seam shows. Blinks, the look, the jaw and the glint in the eyes are done in the picture's own
+// coordinates (paint()), so they turn with the head.
+const COMMON = `precision highp float;
 uniform sampler2D img;
 uniform vec4 view;   // the part of FRAME on the screen: x, y, w, h
 uniform vec4 pic;    // the part of FRAME the picture covers
 uniform vec4 eyes[2];
-uniform vec3 mouth; uniform vec4 head; uniform vec2 neck; uniform vec2 elbow; uniform vec2 hand;
+uniform vec3 mouth; uniform vec2 neck; uniform vec2 elbow; uniform vec2 hand;
 uniform float t; uniform float breath; uniform vec3 move; // tilt (radians), x, y
 uniform vec2 gaze; uniform float lid; uniform float jaw; uniform float arm; uniform float brow;
 uniform float light; uniform float hot;
-uniform float yaw; uniform float lean; uniform float zoom; // the head turned (-1 our left, 1 our right), bent forward, the view drawn in
+uniform float zoom; // the view drawn in towards his face
 vec2 turn(vec2 p, vec2 o, float a) { float c = cos(a), s = sin(a); p -= o; return o + vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 vec3 at(vec2 p) { return texture2D(img, clamp((p - pic.xy) / pic.zw, 0.001, 0.999)).rgb; }
-void main() {
-  vec2 p = view.xy + uv * view.zw;
-  // while he speaks the view draws in towards his face, as if he came closer
-  vec2 F = vec2(445.0, 430.0);
-  p = F + (p - F) / (1.0 + zoom);
-  vec2 s = p;
-  // the breath: everything above the waist goes up, most at the shoulders, and the chest widens
-  s.y += breath * 5.0 * smoothstep(1350.0, 600.0, s.y);
-  s.x = 470.0 + (s.x - 470.0) / (1.0 + breath * 0.006 * smoothstep(1300.0, 700.0, s.y));
-  // the forearm turns at the elbow
-  float fa = exp(-pow(length((s - mix(elbow, hand, 0.55)) / vec2(95.0, 260.0)), 2.0) * 1.2);
-  s = turn(s, elbow, -arm * fa);
-  // the head: turned around the neck and moved, fading out over the shoulders
-  vec2 hq = (s - head.xy) / head.zw;
-  float wh = 1.0 - smoothstep(0.62, 1.08, length(hq));
-  s = turn(s - move.yz * wh, neck, -move.x * wh);
-  // bent forward: the head comes towards us, a little larger than the shoulders
-  s = head.xy + (s - head.xy) / (1.0 + lean * 0.075 * wh);
-  // turned: the face moves more than the hair around it, so the head seems to turn in its hair
-  vec2 fq = (s - vec2(440.0, 410.0)) / vec2(100.0, 150.0);
-  float wf = exp(-dot(fq, fq));
-  s.x -= yaw * (5.0 * wh + 9.0 * wf);
-  s.y -= abs(yaw) * 1.5 * wf;
+// the picture at s (picture coordinates), lit as it is seen at p (frame coordinates)
+vec3 paint(vec2 s, vec2 p) {
   vec3 col;
   // the jaw: under the moustache line the beard is pulled down, less and less towards its end;
   // the line droops at the corners, as the moustache does
@@ -125,45 +109,165 @@ void main() {
   float d = length((p - vec2(470.0, 520.0)) / vec2(800.0, 1000.0));
   col *= mix(1.0, 0.55, smoothstep(0.35, 1.0, d) * (0.6 + 0.4 * hot));
   col *= (0.95 + 0.06 * light) * mix(vec3(1.0), vec3(1.04, 0.95, 0.86), hot);
-  gl_FragColor = vec4(col, 1.0);
+  return col;
+}
+`;
+const VERTEX = `attribute vec2 a; varying vec2 uv; void main() { uv = vec2(a.x * 0.5 + 0.5, 0.5 - a.y * 0.5); gl_Position = vec4(a, 0.0, 1.0); }`;
+const FRAGMENT = `${COMMON}
+varying vec2 uv;
+void main() {
+  vec2 p = view.xy + uv * view.zw;
+  // while he speaks the view draws in towards his face, as if he came closer
+  vec2 F = vec2(445.0, 430.0);
+  p = F + (p - F) / (1.0 + zoom);
+  vec2 s = p;
+  // the breath: everything above the waist goes up, most at the shoulders, and the chest widens
+  s.y += breath * 5.0 * smoothstep(1350.0, 600.0, s.y);
+  s.x = 470.0 + (s.x - 470.0) / (1.0 + breath * 0.006 * smoothstep(1300.0, 700.0, s.y));
+  // the forearm turns at the elbow
+  float fa = exp(-pow(length((s - mix(elbow, hand, 0.55)) / vec2(95.0, 260.0)), 2.0) * 1.2);
+  s = turn(s, elbow, -arm * fa);
+  gl_FragColor = vec4(paint(s, p), 1.0);
 }`;
+const HEAD_VERTEX = `
+attribute vec2 src; attribute float depth; attribute vec3 nrm; attribute float wgt; attribute float lit;
+uniform vec4 view; uniform float zoom; uniform float breath; uniform vec3 move; uniform vec2 neck;
+uniform float yaw; uniform float pitch; uniform float lean;
+varying vec2 vs; varying vec2 vp; varying float shade;
+void main() {
+  vec2 C = vec2(447.0, 420.0);
+  // turn (yaw) round an upright axis through the middle of the skull
+  float c = cos(yaw), s = sin(yaw);
+  vec3 P = vec3(src, depth);
+  vec3 R = vec3(C.x + (P.x - C.x) * c + P.z * s, P.y, -(P.x - C.x) * s + P.z * c);
+  vec3 N = vec3(nrm.x * c + nrm.z * s, nrm.y, -nrm.x * s + nrm.z * c);
+  // nod (pitch) round the neck
+  float cp = cos(pitch), sp = sin(pitch); float dy = R.y - neck.y;
+  R = vec3(R.x, neck.y + dy * cp - R.z * sp, dy * sp + R.z * cp);
+  N = vec3(N.x, N.y * cp - N.z * sp, N.y * sp + N.z * cp);
+  // a little perspective: what comes towards us grows
+  vec2 Q = C + (R.xy - C) * (2400.0 / (2400.0 - (R.z - P.z)));
+  // roll, move and lean in
+  float cr = cos(move.x), sr = sin(move.x); vec2 d = Q - neck;
+  Q = neck + vec2(cr * d.x - sr * d.y, sr * d.x + cr * d.y) + move.yz;
+  Q = C + (Q - C) * (1.0 + lean * 0.075);
+  vec2 o = mix(src, Q, wgt);
+  o.y -= breath * 5.0 * smoothstep(1350.0, 600.0, src.y);
+  vec2 F = vec2(445.0, 430.0);
+  vec2 v = F + (o - F) * (1.0 + zoom);
+  vec2 uv = (v - view.xy) / view.zw;
+  // the light comes from high on our left, as in the painting: the face darkens as it turns away
+  vec3 L = normalize(vec3(-0.45, -0.4, 1.0));
+  float before = max(0.2, dot(nrm, L)); float after = max(0.2, dot(normalize(N), L));
+  shade = clamp(mix(1.0, after / before, 0.5 * lit), 0.72, 1.15);
+  vs = src; vp = o;
+  gl_Position = vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, -R.z * wgt / 1500.0, 1.0);
+}`;
+const HEAD_FRAGMENT = `${COMMON}
+varying vec2 vs; varying vec2 vp; varying float shade;
+void main() { gl_FragColor = vec4(paint(vs, vp) * shade, 1.0); }`;
+
+// The head as a mesh: its region of the picture, the depth of each point (pixels towards us) and
+// how much it moves with the head (1 in the middle, 0 at the edge, where it meets the flat picture).
+// ARTIFICIAL: the shape, made by eye on this one face.
+const MESH = { x0: 240, x1: 660, y0: 100, y1: 860, nx: 84, ny: 152 };
+function headDepth(x, y) {
+  const g = (cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2) - (((y - cy) / ry) ** 2));
+  const qx = (x - 447) / 172; const qy = (y - 430) / 250;
+  let z = 135 * Math.sqrt(Math.max(0, 1 - qx * qx - qy * qy));
+  z += 34 * g(431, 412, 17, 34); // the nose
+  z += 12 * g(432, 432, 26, 10); // its tip and wings
+  z += 9 * g(432, 344, 75, 13); // the brows
+  z -= 13 * g(395, 372, 22, 12) + 13 * g(472, 358, 24, 12); // the eye sockets
+  z += 22 * g(450, 470, 70, 22); // the moustache
+  z += 30 * g(450, 600, 95, 120) * (y > 470 ? 1 : 0.4); // the beard stands out from the chest
+  return z;
+}
+function headWeight(x, y) {
+  const ss = (e0, e1, v) => { const k = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+  const head = 1 - ss(0.92, 1.22, Math.hypot((x - 447) / 172, (y - 425) / 245)); // skull and hair
+  const beard = 1 - ss(0.75, 1.15, Math.hypot((x - 452) / 115, (y - 610) / 190)); // the beard
+  const low = y > 660 ? 1 - 0.8 * ss(660, 840, y) : 1; // the end of the beard rests on the chest
+  return Math.max(head, beard) * low;
+}
+function buildMesh() {
+  const { x0, x1, y0, y1, nx, ny } = MESH;
+  const src = []; const depth = []; const nrm = []; const wgt = []; const lit = []; const index = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const x = x0 + ((x1 - x0) * i) / nx; const y = y0 + ((y1 - y0) * j) / ny;
+    const w = headWeight(x, y); const z = headDepth(x, y) * w;
+    // the light is turned by the shape of the face alone, not by where the mesh fades out
+    const e = 2; const raw = headDepth(x, y);
+    const dzx = (headDepth(x + e, y) - headDepth(x - e, y)) / (2 * e);
+    const dzy = (headDepth(x, y + e) - headDepth(x, y - e)) / (2 * e);
+    const n = Math.hypot(dzx, dzy, 1);
+    src.push(x, y); depth.push(z); nrm.push(-dzx / n, -dzy / n, 1 / n); wgt.push(w);
+    lit.push(w * Math.min(1, Math.max(0, raw / 40)));
+  }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * (nx + 1) + i;
+    index.push(k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1);
+  }
+  return { src: new Float32Array(src), depth: new Float32Array(depth), nrm: new Float32Array(nrm), wgt: new Float32Array(wgt), lit: new Float32Array(lit), index: new Uint16Array(index) };
+}
 
 function renderer(canvas, image, picture, view) {
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false });
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: true, depth: true });
   if (!gl) return null;
   const shader = (type, source) => {
     const sh = gl.createShader(type); gl.shaderSource(sh, source); gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return null; }
     return sh;
   };
-  const vs = shader(gl.VERTEX_SHADER, VERTEX); const fs = shader(gl.FRAGMENT_SHADER, FRAGMENT);
-  if (!vs || !fs) return null;
-  const program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(program, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const program = (vsrc, fsrc) => {
+    const vs = shader(gl.VERTEX_SHADER, vsrc); const fs = shader(gl.FRAGMENT_SHADER, fsrc);
+    if (!vs || !fs) return null;
+    const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return null; }
+    return pr;
+  };
+  const flat = program(VERTEX, FRAGMENT); const headP = program(HEAD_VERTEX, HEAD_FRAGMENT);
+  if (!flat || !headP) return null;
+  const buffer = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
+  const quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+  const mesh = buildMesh();
+  const mb = { src: buffer(mesh.src), depth: buffer(mesh.depth), nrm: buffer(mesh.nrm), wgt: buffer(mesh.wgt), lit: buffer(mesh.lit) };
+  const ib = buffer(mesh.index, gl.ELEMENT_ARRAY_BUFFER);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-  const u = (n) => gl.getUniformLocation(program, n);
   const [px, py, px2, py2] = picture.at;
-  gl.uniform4f(u("view"), view[0], view[1], view[2] - view[0], view[3] - view[1]);
-  gl.uniform4f(u("pic"), px, py, px2 - px, py2 - py);
-  gl.uniform4fv(u("eyes"), EYES.flat());
-  gl.uniform3f(u("mouth"), ...MOUTH); gl.uniform4f(u("head"), ...HEAD); gl.uniform2f(u("neck"), ...NECK);
-  gl.uniform2f(u("elbow"), ...ELBOW); gl.uniform2f(u("hand"), ...HAND);
-  const names = ["t", "breath", "move", "gaze", "lid", "jaw", "arm", "brow", "light", "hot", "yaw", "lean", "zoom"];
-  const loc = Object.fromEntries(names.map((n) => [n, u(n)]));
+  const names = ["t", "breath", "move", "gaze", "lid", "jaw", "arm", "brow", "light", "hot", "yaw", "lean", "zoom", "pitch", "view", "pic", "eyes", "mouth", "neck", "elbow", "hand"];
+  const locs = (pr) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(pr, n)]));
+  const L = { flat: locs(flat), head: locs(headP) };
+  for (const [pr, loc] of [[flat, L.flat], [headP, L.head]]) {
+    gl.useProgram(pr);
+    gl.uniform4f(loc.view, view[0], view[1], view[2] - view[0], view[3] - view[1]);
+    gl.uniform4f(loc.pic, px, py, px2 - px, py2 - py);
+    gl.uniform4fv(loc.eyes, EYES.flat());
+    gl.uniform3f(loc.mouth, ...MOUTH); gl.uniform2f(loc.neck, ...NECK);
+    gl.uniform2f(loc.elbow, ...ELBOW); gl.uniform2f(loc.hand, ...HAND);
+  }
+  const attr = (pr, name, buf, size) => { const a = gl.getAttribLocation(pr, name); if (a < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0); };
+  const off = (pr, ...names) => names.forEach((n) => { const a = gl.getAttribLocation(pr, n); if (a >= 0) gl.disableVertexAttribArray(a); });
+  const set = (loc, v) => {
+    gl.uniform1f(loc.t, v.t); gl.uniform1f(loc.breath, v.breath); gl.uniform3f(loc.move, v.tilt, v.dx, v.dy);
+    gl.uniform2f(loc.gaze, v.gx, v.gy); gl.uniform1f(loc.lid, v.lid); gl.uniform1f(loc.jaw, v.jaw);
+    gl.uniform1f(loc.arm, v.arm); gl.uniform1f(loc.brow, v.brow); gl.uniform1f(loc.light, v.light); gl.uniform1f(loc.hot, v.hot);
+    gl.uniform1f(loc.yaw, v.yaw * 0.48); gl.uniform1f(loc.lean, v.lean); gl.uniform1f(loc.zoom, v.zoom); gl.uniform1f(loc.pitch, v.pitch);
+  };
   return {
     size(w, h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); },
     draw(v) {
-      gl.uniform1f(loc.t, v.t); gl.uniform1f(loc.breath, v.breath); gl.uniform3f(loc.move, v.tilt, v.dx, v.dy);
-      gl.uniform2f(loc.gaze, v.gx, v.gy); gl.uniform1f(loc.lid, v.lid); gl.uniform1f(loc.jaw, v.jaw);
-      gl.uniform1f(loc.arm, v.arm); gl.uniform1f(loc.brow, v.brow); gl.uniform1f(loc.light, v.light); gl.uniform1f(loc.hot, v.hot);
-      gl.uniform1f(loc.yaw, v.yaw); gl.uniform1f(loc.lean, v.lean); gl.uniform1f(loc.zoom, v.zoom);
+      gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(flat); off(headP, "src", "depth", "nrm", "wgt", "lit"); attr(flat, "a", quad, 2); set(L.flat, v);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      off(flat, "a");
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.useProgram(headP); attr(headP, "src", mb.src, 2); attr(headP, "depth", mb.depth, 1); attr(headP, "nrm", mb.nrm, 3); attr(headP, "wgt", mb.wgt, 1); attr(headP, "lit", mb.lit, 1); set(L.head, v);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.drawElements(gl.TRIANGLES, mesh.index.length, gl.UNSIGNED_SHORT, 0);
     },
   };
 }
@@ -171,7 +275,7 @@ function renderer(canvas, image, picture, view) {
 // The poses app.js asks for, as what a still old man would do: where he looks (gx, gy: -1 to 1, his
 // painted eyes look to our left, so 0.3 is at us), how far the lids are down, the head (tilt in
 // radians, dx, dy in pixels of the picture), the brows (up +), the raised hand (radians, + forward).
-const REST = { gx: 0.3, gy: 0.05, lid: 0, tilt: 0, dx: 0, dy: 0, brow: 0, arm: 0, yaw: 0, lean: 0 };
+const REST = { gx: 0.3, gy: 0.05, lid: 0, tilt: 0, dx: 0, dy: 0, brow: 0, arm: 0, yaw: 0, lean: 0, pitch: 0 };
 // In these he watches the visitor (the pointer, or where they pressed); in the others he looks
 // where the pose says.
 const WATCH = new Set(["idle", "hello", "listen", "push", "focus", "peek", "clench", "smile", "menace", "cheer"]);
@@ -180,13 +284,13 @@ export const POSES = {
   hello: { tilt: -0.03, brow: 0.9, arm: 0.07, lean: 0.4 },
   listen: { tilt: 0.035, gx: 0.35, brow: 0.4, yaw: 0.15 },
   push: { arm: 0.09, brow: -0.6, dy: -3, lean: 0.8 },
-  write: { gx: 0.95, gy: 0.35, lid: 0.25, tilt: 0.03, dy: 5, yaw: 0.7 }, // reads the scroll at our right
-  think: { gx: -0.7, gy: -0.6, tilt: -0.045, brow: 0.8, yaw: -0.5, arm: 0.04 },
-  sky: { gx: 0.1, gy: -0.9, tilt: 0.03, dy: -6, brow: 1, arm: 0.1 },
+  write: { gx: 0.6, gy: 0.45, lid: 0.25, tilt: 0.03, dy: 3, yaw: 1.1, pitch: 0.16 }, // reads the scroll at our right
+  think: { gx: -0.7, gy: -0.6, tilt: -0.06, brow: 0.8, yaw: -0.8, pitch: -0.12, arm: 0.04 },
+  sky: { gx: 0.1, gy: -0.9, tilt: 0.04, dy: -4, brow: 1, arm: 0.1, pitch: -0.25, yaw: 0.2 },
   focus: { lid: 0.34, brow: -1, dy: 4, gx: 0.32, lean: 1 },
   peek: { gx: 0.55, lid: 0.2, tilt: -0.035, brow: -0.4, yaw: 0.35, lean: 0.5 },
-  left: { gx: -0.9, tilt: -0.04, dx: -7, yaw: -0.9 },
-  right: { gx: 1, tilt: 0.04, dx: 7, yaw: 0.9 },
+  left: { gx: -0.9, tilt: -0.05, dx: -6, yaw: -1.25 },
+  right: { gx: 1, tilt: 0.05, dx: 6, yaw: 1.25 },
   clench: { lid: 0.45, brow: -1.1, dy: 3, lean: 0.9 },
   smile: { lid: 0.3, brow: 0.5, tilt: -0.03 },
   menace: { lid: 0.32, brow: -1.1, dy: 5, arm: 0.08, lean: 1 },
@@ -264,7 +368,7 @@ export function createActor({ part = "body" } = {}) {
     look.x += (tx - look.x) * Math.min(1, dt * quick); look.y += (ty - look.y) * Math.min(1, dt * quick);
     if (WATCH.has(name)) {
       v.gx += look.x * 0.75; v.gy += look.y * 0.7;
-      v.yaw += look.x * 0.75; v.tilt += look.x * 0.012; v.dy += look.y * 4;
+      v.yaw += look.x * 1.15; v.pitch += look.y * 0.22; v.tilt += look.x * 0.03;
     } else {
       if (t > glanceAt) { glanceAt = t + 2 + Math.random() * 4; glance = Math.random() < 0.55 ? [0, 0] : [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
       v.gx += glance[0]; v.gy += glance[1];
@@ -278,11 +382,11 @@ export function createActor({ part = "body" } = {}) {
     const ap = t - actFrom;
     if (act && ap < 2.6) {
       const w = Math.sin(Math.PI * Math.min(1, ap / 2.6));
-      if (act === "sigh") { v.breath += w * 2.2; v.dy += w * 5; v.lid = Math.max(v.lid, w * 0.55); v.tilt += w * 0.02; }
+      if (act === "sigh") { v.breath += w * 2.2; v.pitch += w * 0.15; v.lid = Math.max(v.lid, w * 0.55); v.tilt += w * 0.02; }
       else { v.lean += w * 0.9; v.lid = Math.max(v.lid, w * 0.38); v.brow -= w * 0.9; v.zoom += w * 0.025; }
     } else act = null;
     const age = t - since;
-    if (name === "listen") v.dy += Math.max(0, Math.sin(t * 4)) * 5 * Math.max(0, 1 - age / 2.5); // nods
+    if (name === "listen") v.pitch += Math.max(0, Math.sin(t * 4)) * 0.13 * Math.max(0, 1 - age / 2.5); // nods
     if (name === "write") { v.gy += Math.sin(t * 0.9) * 0.15; v.dy += Math.sin(t * 0.9) * 2; } // reads down the scroll
     if (name === "hello" || name === "cheer") v.arm += Math.sin(t * 2.2) * 0.03;
     v.jaw = speech.open;
@@ -291,7 +395,7 @@ export function createActor({ part = "body" } = {}) {
     v.lean += talkW * (0.45 + 0.25 * Math.sin(t * 0.8));
     v.zoom += talkW * 0.035;
     v.arm += talkW * (Math.sin(t * 1.9) * 0.035 + Math.sin(t * 3.3) * 0.015 + speech.open * 0.02);
-    v.dy += talkW * (speech.open * 2.5 + Math.sin(t * 2.6) * 1.2);
+    v.pitch += talkW * (speech.open * 0.045 + Math.sin(t * 2.6) * 0.025); v.yaw += talkW * Math.sin(t * 0.55) * 0.25;
     v.tilt += talkW * Math.sin(t * 0.7) * 0.015;
     v.brow += talkW * speech.open * 0.35;
     v.light = still ? 0.5 : 0.55 + 0.3 * Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1) + 0.15 * Math.sin(t * 17.1);
