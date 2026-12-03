@@ -38,13 +38,18 @@ uniform vec3 mouth; uniform vec4 head; uniform vec2 neck; uniform vec2 elbow; un
 uniform float t; uniform float breath; uniform vec3 move; // tilt (radians), x, y
 uniform vec2 gaze; uniform float lid; uniform float jaw; uniform float arm; uniform float brow;
 uniform float light; uniform float hot;
+uniform float yaw; uniform float lean; uniform float zoom; // the head turned (-1 our left, 1 our right), bent forward, the view drawn in
 vec2 turn(vec2 p, vec2 o, float a) { float c = cos(a), s = sin(a); p -= o; return o + vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 vec3 at(vec2 p) { return texture2D(img, clamp((p - pic.xy) / pic.zw, 0.001, 0.999)).rgb; }
 void main() {
   vec2 p = view.xy + uv * view.zw;
+  // while he speaks the view draws in towards his face, as if he came closer
+  vec2 F = vec2(445.0, 430.0);
+  p = F + (p - F) / (1.0 + zoom);
   vec2 s = p;
-  // the breath: everything above the waist goes up a little, most at the shoulders
-  s.y += breath * 3.0 * smoothstep(1350.0, 650.0, s.y);
+  // the breath: everything above the waist goes up, most at the shoulders, and the chest widens
+  s.y += breath * 5.0 * smoothstep(1350.0, 600.0, s.y);
+  s.x = 470.0 + (s.x - 470.0) / (1.0 + breath * 0.006 * smoothstep(1300.0, 700.0, s.y));
   // the forearm turns at the elbow
   float fa = exp(-pow(length((s - mix(elbow, hand, 0.55)) / vec2(95.0, 260.0)), 2.0) * 1.2);
   s = turn(s, elbow, -arm * fa);
@@ -52,6 +57,13 @@ void main() {
   vec2 hq = (s - head.xy) / head.zw;
   float wh = 1.0 - smoothstep(0.62, 1.08, length(hq));
   s = turn(s - move.yz * wh, neck, -move.x * wh);
+  // bent forward: the head comes towards us, a little larger than the shoulders
+  s = head.xy + (s - head.xy) / (1.0 + lean * 0.075 * wh);
+  // turned: the face moves more than the hair around it, so the head seems to turn in its hair
+  vec2 fq = (s - vec2(440.0, 410.0)) / vec2(100.0, 150.0);
+  float wf = exp(-dot(fq, fq));
+  s.x -= yaw * (5.0 * wh + 9.0 * wf);
+  s.y -= abs(yaw) * 1.5 * wf;
   vec3 col;
   // the jaw: under the moustache line the beard is pulled down, less and less towards its end;
   // the line droops at the corners, as the moustache does
@@ -84,6 +96,10 @@ void main() {
       vec2 g = s - gaze * e.zw * vec2(0.34, 0.28) * inside * (1.0 - 0.5 * q.x * q.x);
       col = mix(col, at(g), inside);
     }
+    // a wet glint on each eye, moving with the look: what makes a painted eye seem alive
+    vec2 pupil = (i == 0 ? vec2(389.0, 370.5) : vec2(464.0, 357.0)) + gaze * e.zw * vec2(0.34, 0.28) - vec2(-2.2, 1.8);
+    float gl = exp(-dot(s - pupil, s - pupil) / 2.2) * (1.0 - smoothstep(0.1, 0.5, lid)) * inside;
+    col += vec3(1.0, 0.95, 0.85) * gl * (0.55 + 0.15 * light);
     // the upper lid comes down over the opening: the skin above the eye slides down with it, so
     // that the paint of the lid is the paint that was above (the brush strokes stay whole)
     float w = sqrt(max(0.0, 1.0 - q.x * q.x));
@@ -138,7 +154,7 @@ function renderer(canvas, image, picture, view) {
   gl.uniform4fv(u("eyes"), EYES.flat());
   gl.uniform3f(u("mouth"), ...MOUTH); gl.uniform4f(u("head"), ...HEAD); gl.uniform2f(u("neck"), ...NECK);
   gl.uniform2f(u("elbow"), ...ELBOW); gl.uniform2f(u("hand"), ...HAND);
-  const names = ["t", "breath", "move", "gaze", "lid", "jaw", "arm", "brow", "light", "hot"];
+  const names = ["t", "breath", "move", "gaze", "lid", "jaw", "arm", "brow", "light", "hot", "yaw", "lean", "zoom"];
   const loc = Object.fromEntries(names.map((n) => [n, u(n)]));
   return {
     size(w, h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); },
@@ -146,6 +162,7 @@ function renderer(canvas, image, picture, view) {
       gl.uniform1f(loc.t, v.t); gl.uniform1f(loc.breath, v.breath); gl.uniform3f(loc.move, v.tilt, v.dx, v.dy);
       gl.uniform2f(loc.gaze, v.gx, v.gy); gl.uniform1f(loc.lid, v.lid); gl.uniform1f(loc.jaw, v.jaw);
       gl.uniform1f(loc.arm, v.arm); gl.uniform1f(loc.brow, v.brow); gl.uniform1f(loc.light, v.light); gl.uniform1f(loc.hot, v.hot);
+      gl.uniform1f(loc.yaw, v.yaw); gl.uniform1f(loc.lean, v.lean); gl.uniform1f(loc.zoom, v.zoom);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };
@@ -154,24 +171,35 @@ function renderer(canvas, image, picture, view) {
 // The poses app.js asks for, as what a still old man would do: where he looks (gx, gy: -1 to 1, his
 // painted eyes look to our left, so 0.3 is at us), how far the lids are down, the head (tilt in
 // radians, dx, dy in pixels of the picture), the brows (up +), the raised hand (radians, + forward).
-const REST = { gx: 0.3, gy: 0.05, lid: 0, tilt: 0, dx: 0, dy: 0, brow: 0, arm: 0 };
+const REST = { gx: 0.3, gy: 0.05, lid: 0, tilt: 0, dx: 0, dy: 0, brow: 0, arm: 0, yaw: 0, lean: 0 };
+// In these he watches the visitor (the pointer, or where they pressed); in the others he looks
+// where the pose says.
+const WATCH = new Set(["idle", "hello", "listen", "push", "focus", "peek", "clench", "smile", "menace", "cheer"]);
 export const POSES = {
   idle: {},
-  hello: { tilt: -0.012, brow: 0.6, arm: 0.03 },
-  listen: { tilt: 0.018, gx: 0.35, brow: 0.3 },
-  push: { arm: 0.05, brow: -0.4, dy: -2 },
-  write: { gx: 0.95, gy: 0.35, lid: 0.25, tilt: 0.012, dy: 3 }, // reads the scroll at our right
-  think: { gx: -0.6, gy: -0.55, tilt: -0.02, brow: 0.5 },
-  sky: { gx: 0.1, gy: -0.85, tilt: 0.015, dy: -3, brow: 0.8 },
-  focus: { lid: 0.32, brow: -0.9, dy: 3, gx: 0.32 },
-  peek: { gx: 0.55, lid: 0.18, tilt: -0.015, brow: -0.3 },
-  left: { gx: -0.8, tilt: -0.02, dx: -4 },
-  right: { gx: 0.95, tilt: 0.02, dx: 4 },
-  clench: { lid: 0.42, brow: -1, dy: 2 },
-  smile: { lid: 0.28, brow: 0.4, tilt: -0.012 },
-  menace: { lid: 0.3, brow: -1, dy: 4, arm: 0.04 },
-  cheer: { brow: 0.9, arm: 0.06, dy: -3 },
+  hello: { tilt: -0.03, brow: 0.9, arm: 0.07, lean: 0.4 },
+  listen: { tilt: 0.035, gx: 0.35, brow: 0.4, yaw: 0.15 },
+  push: { arm: 0.09, brow: -0.6, dy: -3, lean: 0.8 },
+  write: { gx: 0.95, gy: 0.35, lid: 0.25, tilt: 0.03, dy: 5, yaw: 0.7 }, // reads the scroll at our right
+  think: { gx: -0.7, gy: -0.6, tilt: -0.045, brow: 0.8, yaw: -0.5, arm: 0.04 },
+  sky: { gx: 0.1, gy: -0.9, tilt: 0.03, dy: -6, brow: 1, arm: 0.1 },
+  focus: { lid: 0.34, brow: -1, dy: 4, gx: 0.32, lean: 1 },
+  peek: { gx: 0.55, lid: 0.2, tilt: -0.035, brow: -0.4, yaw: 0.35, lean: 0.5 },
+  left: { gx: -0.9, tilt: -0.04, dx: -7, yaw: -0.9 },
+  right: { gx: 1, tilt: 0.04, dx: 7, yaw: 0.9 },
+  clench: { lid: 0.45, brow: -1.1, dy: 3, lean: 0.9 },
+  smile: { lid: 0.3, brow: 0.5, tilt: -0.03 },
+  menace: { lid: 0.32, brow: -1.1, dy: 5, arm: 0.08, lean: 1 },
+  cheer: { brow: 1, arm: 0.12, dy: -5, lean: 0.3 },
 };
+
+// Where the visitor is: the pointer, or the last place pressed (it draws his eyes for a moment).
+const visitor = { x: -1, y: -1, at: -99, press: -99 };
+if (typeof addEventListener === "function") {
+  addEventListener("pointermove", (e) => { visitor.x = e.clientX; visitor.y = e.clientY; visitor.at = performance.now() / 1000; });
+  addEventListener("pointerdown", (e) => { visitor.x = e.clientX; visitor.y = e.clientY; visitor.at = visitor.press = performance.now() / 1000; });
+}
+const clamp = (x, a = -1, b = 1) => Math.max(a, Math.min(b, x));
 
 /** The living painting. `part`: "body" (the half figure) or "face" (the head, for the start screen). */
 export function createActor({ part = "body" } = {}) {
@@ -189,7 +217,13 @@ export function createActor({ part = "body" } = {}) {
   // the jaw as speech, as in actor.js: syllables of different openings, a rest between words, a spring
   const speech = { open: 0, v: 0, goal: 0, next: 0, count: 0 };
   let blinkAt = 1.5; let blinkFrom = -1; let glanceAt = 3; let glance = [0, 0];
+  // where he looks when nobody moves: somewhere about the room, changing every few seconds
+  let wanderAt = 0; let wander = [0, 0];
+  // now and then, by himself: a sigh, or he leans in and narrows his eyes at you
+  let actAt = 8; let act = null; let actFrom = 0;
+  const look = { x: 0, y: 0 }; // where he looks, -1 to 1 around his face, followed smoothly
   let last = 0;
+  let talkW = 0;
   let held = {}; // for checking by eye: hold({ lid: 1 }) keeps a value
   function step(dt, t) {
     if (talking && t >= speech.next) {
@@ -214,18 +248,52 @@ export function createActor({ part = "body" } = {}) {
     const b = t - blinkFrom;
     const shut = b < 0.07 ? b / 0.07 : b < 0.11 ? 1 : b < 0.3 ? 1 - (b - 0.11) / 0.19 : 0;
     v.lid = Math.min(1, v.lid + (1 - v.lid) * shut * shut * (3 - 2 * shut));
-    // small looks away and back, while nothing else is asked of the eyes
-    if (t > glanceAt) { glanceAt = t + 2 + Math.random() * 4; glance = Math.random() < 0.55 ? [0, 0] : [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
-    v.gx += glance[0]; v.gy += glance[1];
+    // whom he looks at: the visitor, where the pointer is; when nobody moves, about the room
+    let tx = 0; let ty = 0;
+    const r = canvas.getBoundingClientRect();
+    const fresh = t - visitor.at < 4;
+    if (fresh && r.width) {
+      const fx = r.left + ((440 - view[0]) / (view[2] - view[0])) * r.width; const fy = r.top + ((400 - view[1]) / (view[3] - view[1])) * r.height;
+      tx = clamp((visitor.x - fx) / (r.width * 0.9)); ty = clamp((visitor.y - fy) / (r.height * 0.9));
+    } else {
+      if (t > wanderAt) { wanderAt = t + 1.8 + Math.random() * 3.2; wander = Math.random() < 0.35 ? [0, 0] : [(Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 0.9]; }
+      [tx, ty] = wander;
+    }
+    // the eyes go first and fast; the head follows, slower
+    const quick = t - visitor.press < 1.2 ? 14 : 7;
+    look.x += (tx - look.x) * Math.min(1, dt * quick); look.y += (ty - look.y) * Math.min(1, dt * quick);
+    if (WATCH.has(name)) {
+      v.gx += look.x * 0.75; v.gy += look.y * 0.7;
+      v.yaw += look.x * 0.75; v.tilt += look.x * 0.012; v.dy += look.y * 4;
+    } else {
+      if (t > glanceAt) { glanceAt = t + 2 + Math.random() * 4; glance = Math.random() < 0.55 ? [0, 0] : [(Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3]; }
+      v.gx += glance[0]; v.gy += glance[1];
+    }
     v.breath = still ? 0 : Math.sin(t * 1.35) * 0.9 + Math.sin(t * 0.37) * 0.25;
-    v.tilt += still ? 0 : Math.sin(t * 0.43) * 0.004;
-    v.dx += still ? 0 : Math.sin(t * 0.31 + 1) * 1.2;
+    v.tilt += still ? 0 : Math.sin(t * 0.43) * 0.008;
+    v.dx += still ? 0 : Math.sin(t * 0.31 + 1) * 2;
+    v.zoom = 0;
+    // by himself, now and then
+    if (!talking && !still && t > actAt) { act = Math.random() < 0.5 ? "sigh" : "squint"; actFrom = t; actAt = t + 9 + Math.random() * 8; }
+    const ap = t - actFrom;
+    if (act && ap < 2.6) {
+      const w = Math.sin(Math.PI * Math.min(1, ap / 2.6));
+      if (act === "sigh") { v.breath += w * 2.2; v.dy += w * 5; v.lid = Math.max(v.lid, w * 0.55); v.tilt += w * 0.02; }
+      else { v.lean += w * 0.9; v.lid = Math.max(v.lid, w * 0.38); v.brow -= w * 0.9; v.zoom += w * 0.025; }
+    } else act = null;
     const age = t - since;
-    if (name === "listen") v.dy += Math.max(0, Math.sin(t * 4)) * 2.5 * Math.max(0, 1 - age / 2.5); // nods
-    if (name === "write") v.gy += Math.sin(t * 0.9) * 0.12; // reads down the scroll
-    if (name === "hello" || name === "cheer") v.arm += Math.sin(t * 2.2) * 0.012;
+    if (name === "listen") v.dy += Math.max(0, Math.sin(t * 4)) * 5 * Math.max(0, 1 - age / 2.5); // nods
+    if (name === "write") { v.gy += Math.sin(t * 0.9) * 0.15; v.dy += Math.sin(t * 0.9) * 2; } // reads down the scroll
+    if (name === "hello" || name === "cheer") v.arm += Math.sin(t * 2.2) * 0.03;
     v.jaw = speech.open;
-    if (talking) { v.arm += Math.sin(t * 1.7) * 0.014 + Math.sin(t * 3.1) * 0.006; v.dy += Math.sin(t * 5.3) * 0.6; v.brow += speech.open * 0.25; }
+    // speaking: he leans towards you, the head moves with the words, the hand beats with them
+    talkW += ((talking ? 1 : 0) - talkW) * Math.min(1, dt * 2.5);
+    v.lean += talkW * (0.45 + 0.25 * Math.sin(t * 0.8));
+    v.zoom += talkW * 0.035;
+    v.arm += talkW * (Math.sin(t * 1.9) * 0.035 + Math.sin(t * 3.3) * 0.015 + speech.open * 0.02);
+    v.dy += talkW * (speech.open * 2.5 + Math.sin(t * 2.6) * 1.2);
+    v.tilt += talkW * Math.sin(t * 0.7) * 0.015;
+    v.brow += talkW * speech.open * 0.35;
     v.light = still ? 0.5 : 0.55 + 0.3 * Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1) + 0.15 * Math.sin(t * 17.1);
     v.hot = hot ? 1 : 0;
     Object.assign(v, held);
