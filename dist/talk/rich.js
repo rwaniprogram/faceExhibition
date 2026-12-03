@@ -45,7 +45,7 @@ export function burst(x, y, n = 36, spread = 1) {
   if (still) return;
   for (let i = 0; i < n; i++) {
     const a = rand(0, Math.PI * 2); const v = rand(80, 420) * spread;
-    flakes.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(60, 220), r: rand(2.5, 7), rot: rand(0, 6.3), vr: rand(-9, 9), life: 0, max: rand(1.4, 2.8), hue: rand(38, 50), flat: rand(0, 6.3) });
+    flakes.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(60, 220), r: rand(2.5, 7), rot: rand(0, 6.3), vr: rand(-9, 9), life: 0, max: rand(1.4, 2.8), hue: rand(20, 34), flat: rand(0, 6.3) });
   }
 }
 export function ring(x, y, color = "rgba(42, 31, 22, 0.55)") { rings.push({ x, y, life: 0, color }); }
@@ -54,7 +54,7 @@ window.rich = { burst, ring };
 addEventListener("pointerdown", (e) => {
   ring(e.clientX, e.clientY);
   const hit = e.target.closest?.("button, .choice, .cta, a");
-  if (hit) { const r = hit.getBoundingClientRect(); burst(e.clientX, e.clientY, 28, 0.6); ring(r.left + r.width / 2, r.top + r.height / 2, "rgba(201, 161, 69, 0.8)"); }
+  if (hit) { const r = hit.getBoundingClientRect(); burst(e.clientX, e.clientY, 28, 0.6); ring(r.left + r.width / 2, r.top + r.height / 2, "rgba(207, 124, 62, 0.8)"); }
 });
 
 let flicker = 0.5;
@@ -76,7 +76,7 @@ function air(now) {
     const x0 = W * (0.05 + i * 0.13) + sway; const w = W * (0.05 + 0.03 * Math.sin(t * 0.2 + i));
     const grad = g.createLinearGradient(x0, 0, x0 + W * 0.25, H);
     const a = (0.16 + 0.08 * Math.sin(t * 0.33 + i * 2.1)) * shafts;
-    grad.addColorStop(0, `rgba(255, 236, 190, ${a})`); grad.addColorStop(1, "rgba(255, 236, 190, 0)");
+    grad.addColorStop(0, `rgba(255, 196, 150, ${a})`); grad.addColorStop(1, "rgba(255, 196, 150, 0)");
     g.fillStyle = grad; g.beginPath(); g.moveTo(x0, -10); g.lineTo(x0 + w, -10); g.lineTo(x0 + w + W * 0.3, H); g.lineTo(x0 + W * 0.3 - w * 0.5, H); g.closePath(); g.fill();
   }
   g.restore();
@@ -87,7 +87,7 @@ function air(now) {
     g.save(); g.globalCompositeOperation = "soft-light";
     const r = rem * (38 + 6 * flicker);
     const lg = g.createRadialGradient(pointer.sx, pointer.sy, 0, pointer.sx, pointer.sy, r);
-    lg.addColorStop(0, `rgba(255, 210, 140, ${0.5 + 0.2 * flicker})`); lg.addColorStop(1, "rgba(255, 210, 140, 0)");
+    lg.addColorStop(0, `rgba(255, 160, 100, ${0.5 + 0.2 * flicker})`); lg.addColorStop(1, "rgba(255, 160, 100, 0)");
     g.fillStyle = lg; g.fillRect(pointer.sx - r, pointer.sy - r, r * 2, r * 2); g.restore();
   }
 
@@ -102,7 +102,7 @@ function air(now) {
     const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.3 + m.ph));
     const a = (0.18 + 0.5 * near) * tw * m.z;
     const s = (0.6 + 1.6 * m.z) * (1 + near);
-    g.fillStyle = `rgba(255, 228, 170, ${a})`; g.beginPath(); g.arc(px, py, s, 0, Math.PI * 2); g.fill();
+    g.fillStyle = `rgba(255, 190, 140, ${a})`; g.beginPath(); g.arc(px, py, s, 0, Math.PI * 2); g.fill();
   }
   g.restore();
 

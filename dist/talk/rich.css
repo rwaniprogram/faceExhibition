@@ -11,14 +11,14 @@
 
 /* ---------- the room: the wall breathes with the candlelight ---------- */
 .scene::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 60% 75% at 26% 48%, rgba(255, 196, 120, calc(0.16 + 0.12 * var(--flicker, 0.5))), transparent 70%),
+  background: radial-gradient(ellipse 60% 75% at 26% 48%, rgba(255, 150, 90, calc(0.16 + 0.12 * var(--flicker, 0.5))), transparent 70%),
     radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(70, 45, 20, calc(0.22 - 0.06 * var(--flicker, 0.5))) 100%); }
 
 /* ---------- the candles ---------- */
 .candle { position: absolute; z-index: 5; top: 50rem; width: 7rem; height: 34rem; pointer-events: none; }
 .candle-left { left: 2.4rem; } .candle-right { left: 91rem; }
 .candle-glow { position: absolute; left: -19.5rem; bottom: 6rem; width: 46rem; height: 46rem; border-radius: 50%; opacity: var(--glow, 0.8);
-  background: radial-gradient(circle, rgba(255, 214, 140, 0.55), rgba(255, 170, 80, 0.18) 35%, transparent 65%); mix-blend-mode: soft-light; }
+  background: radial-gradient(circle, rgba(255, 176, 120, 0.55), rgba(255, 170, 80, 0.18) 35%, transparent 65%); mix-blend-mode: soft-light; }
 .wax { position: absolute; left: 1.5rem; bottom: 2.6rem; width: 4rem; height: 22rem; border-radius: 0.8rem 0.8rem 0.3rem 0.3rem;
   background: linear-gradient(90deg, #cdb98e, #f7eed8 32%, #f1e5c8 58%, #bba57a); box-shadow: inset 0 1.2rem 1.2rem -0.6rem rgba(255, 230, 170, 0.9), 0 0.6rem 1.4rem rgba(60, 40, 15, 0.3); }
 .wax i { position: absolute; top: -0.2rem; width: 0.9rem; border-radius: 0 0 0.5rem 0.5rem; background: linear-gradient(90deg, #e9dcbc, #f8f0dc); }
@@ -43,7 +43,7 @@
   background: linear-gradient(115deg, transparent 42%, rgba(255, 248, 215, 0.9) 50%, transparent 58%) 160% 0 / 300% 100% no-repeat;
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mix-blend-mode: screen; animation: sheen 6.5s var(--veil) infinite; }
-.is-speaking .actor { box-shadow: inset 0 0 0 0.25rem rgba(40, 25, 8, 0.7), inset 0 0.4rem 0.8rem rgba(255, 240, 190, 0.45), 0 2.4rem 5rem rgba(50, 32, 14, 0.45), 0 0 9rem rgba(255, 196, 100, calc(0.35 + 0.35 * var(--flicker, 0.5))); }
+.is-speaking .actor { box-shadow: inset 0 0 0 0.25rem rgba(40, 25, 8, 0.7), inset 0 0.4rem 0.8rem rgba(255, 240, 190, 0.45), 0 2.4rem 5rem rgba(50, 32, 14, 0.45), 0 0 9rem rgba(255, 140, 70, calc(0.35 + 0.35 * var(--flicker, 0.5))); }
 .is-entering .actor { animation: arrive-frame 1.6s var(--veil); }
 @keyframes arrive-frame { from { filter: brightness(1.35) saturate(0.6) blur(0.2rem); } }
 
@@ -58,19 +58,19 @@
 .w { display: inline-block; }
 .w.on { animation: ink 1s var(--veil) both; }
 @keyframes ink {
-  0% { opacity: 0; filter: blur(0.22em); transform: translateY(0.35em) scale(1.18); text-shadow: 0 0 0.8em rgba(201, 161, 69, 0.95); }
-  55% { opacity: 1; filter: blur(0); text-shadow: 0 0 0.35em rgba(201, 161, 69, 0.5); }
+  0% { opacity: 0; filter: blur(0.22em); transform: translateY(0.35em) scale(1.18); text-shadow: 0 0 0.8em rgba(207, 124, 62, 0.95); }
+  55% { opacity: 1; filter: blur(0); text-shadow: 0 0 0.35em rgba(207, 124, 62, 0.5); }
   100% { opacity: 1; filter: none; transform: none; text-shadow: none; } }
 em .w.on { background: linear-gradient(100deg, var(--red) 0 38%, #e7b85a 47%, #fff0bf 50%, #e7b85a 53%, var(--red) 62% 100%) 120% 0 / 320% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: ink 1s var(--veil) both, glint 5.5s linear 1s infinite; }
 @keyframes glint { 0%, 70% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
-.bubble.is-waiting .more { animation: breathe 2.4s ease-in-out infinite; text-shadow: 0 0 1rem rgba(201, 161, 69, 0.9); color: var(--gold-3); }
+.bubble.is-waiting .more { animation: breathe 2.4s ease-in-out infinite; text-shadow: 0 0 1rem rgba(207, 124, 62, 0.9); color: var(--gold-3); }
 
 /* ---------- choices: they slide in, gold runs over them under the pointer ---------- */
 .choice { animation: choice-in 1.1s var(--veil) calc(var(--i) * 0.13s + 0.15s) backwards;
-  background-image: linear-gradient(100deg, transparent 30%, rgba(201, 161, 69, 0.38) 50%, transparent 70%); background-repeat: no-repeat; background-size: 260% 100%; background-position: 150% 0;
+  background-image: linear-gradient(100deg, transparent 30%, rgba(207, 124, 62, 0.38) 50%, transparent 70%); background-repeat: no-repeat; background-size: 260% 100%; background-position: 150% 0;
   transition: background-position 0.9s var(--veil), border-color 0.4s, color 0.4s, padding 0.5s var(--veil), letter-spacing 0.5s var(--veil), box-shadow 0.5s; }
-.choice:hover, .choice:focus-visible { background-position: -50% 0; box-shadow: 0 0 2.4rem rgba(201, 161, 69, 0.45); letter-spacing: 0.14em; }
+.choice:hover, .choice:focus-visible { background-position: -50% 0; box-shadow: 0 0 2.4rem rgba(207, 124, 62, 0.45); letter-spacing: 0.14em; }
 .choice kbd { transition: rotate 0.8s var(--veil), background 0.4s, color 0.4s; }
 .choice:hover kbd { rotate: 360deg; background: var(--red); color: var(--vellum); border-radius: 50%; }
 @keyframes choice-in { from { opacity: 0; translate: 5rem 0; filter: blur(0.4rem); letter-spacing: 0.5em; } }
@@ -89,7 +89,7 @@ em .w.on { background: linear-gradient(100deg, var(--red) 0 38%, #e7b85a 47%, #f
 
 /* ---------- the start screen ---------- */
 .cover-rays { position: absolute; left: 50%; top: 21rem; width: 120rem; height: 120rem; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: 0;
-  background: repeating-conic-gradient(rgba(201, 161, 69, 0) 0deg 4deg, rgba(201, 161, 69, 0.28) 5deg 6deg, rgba(201, 161, 69, 0) 7deg 10deg);
+  background: repeating-conic-gradient(rgba(207, 124, 62, 0) 0deg 4deg, rgba(207, 124, 62, 0.28) 5deg 6deg, rgba(207, 124, 62, 0) 7deg 10deg);
   -webkit-mask: radial-gradient(circle, #000 8%, transparent 62%); mask: radial-gradient(circle, #000 8%, transparent 62%); animation: spin 120s linear infinite, veil 3s var(--veil) backwards; }
 .eye { margin-bottom: 7rem; animation: veil 2.4s var(--veil) 0.4s backwards, float 7s ease-in-out 2.8s infinite; }
 .letter-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; animation: spin 140s linear infinite reverse, veil 3s var(--veil) 1s backwards; }
@@ -110,7 +110,7 @@ em .w.on { background: linear-gradient(100deg, var(--red) 0 38%, #e7b85a 47%, #f
 @keyframes band-in { from { translate: 0 100%; } }
 .cta { position: relative; overflow: hidden; animation: veil 1.6s var(--veil) 3s backwards, cta-glow 3.2s ease-in-out 4.6s infinite; }
 .cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 240, 200, 0.35) 50%, transparent 65%) 160% 0 / 300% 100% no-repeat; animation: sheen 4s var(--veil) 4s infinite; pointer-events: none; }
-@keyframes cta-glow { 50% { box-shadow: 0 0 0 1.2rem rgba(201, 161, 69, 0.12), 0 0 4rem rgba(201, 161, 69, 0.45); border-color: var(--gold-1); } }
+@keyframes cta-glow { 50% { box-shadow: 0 0 0 1.2rem rgba(207, 124, 62, 0.12), 0 0 4rem rgba(207, 124, 62, 0.45); border-color: var(--gold-1); } }
 
 /* ---------- the card: it turns over into the light ---------- */
 [data-scene="card"] .card { animation: card-in 1.8s var(--veil) backwards; }

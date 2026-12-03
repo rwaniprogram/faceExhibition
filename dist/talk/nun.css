@@ -4,22 +4,24 @@
    scroll goes, everything is set round the eye. ARTIFICIAL: every colour, size and timing here. */
 :root {
   --shafts: 0.3;
-  --ink: #eee3c8; --ink-dim: rgba(238, 227, 200, 0.6); --ink-line: rgba(238, 227, 200, 0.26);
-  --red: #e2b65a; --vellum: #110d09; --gesso: #0a0806; --cover: #0c0a07; --grey: #3a3226;
+  --ink: #f1dcc6; --ink-dim: rgba(241, 220, 198, 0.6); --ink-line: rgba(241, 220, 198, 0.24);
+  --red: #ec9a58; --vellum: #140603; --gesso: #0b0302; --cover: #0d0403; --grey: #3e2219;
+  /* the gold turns to the eye's own amber and copper */
+  --gold-1: #f7c48e; --gold-2: #cf7c3e; --gold-3: #8e4421;
 }
-html, body { background: #0a0806; color: var(--ink); }
+html, body { background: #0b0302; color: var(--ink); }
 em { color: var(--red); }
 
 /* ---------- the room: dark, a warm light round the eye ---------- */
-.scene { background: var(--grain), radial-gradient(ellipse 55% 50% at 50% 28%, #2a1c10, #120d08 55%, #070504 100%); background-size: 300px, 100%; }
-.scene::before { background: radial-gradient(ellipse 40% 45% at 50% 25%, rgba(255, 170, 80, calc(0.05 + 0.06 * var(--flicker, 0.5))), transparent 70%),
+.scene { background: var(--grain), radial-gradient(ellipse 55% 50% at 50% 26%, #45180a, #1c0804 55%, #070201 100%); background-size: 300px, 100%; }
+.scene::before { background: radial-gradient(ellipse 40% 45% at 50% 25%, rgba(255, 112, 52, calc(0.06 + 0.07 * var(--flicker, 0.5))), transparent 70%),
   radial-gradient(ellipse 120% 90% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.55) 100%); }
 .room, .table, .decor { display: none !important; }
 
 /* ---------- the eye ---------- */
 .oracle-wrap { position: absolute; z-index: 4; left: 51rem; top: 3rem; width: 90rem; transition: left 1.2s var(--veil), top 1.2s var(--veil), width 1.2s var(--veil), opacity 0.9s var(--veil); }
 .oracle-wrap::before { content: ""; position: absolute; inset: -14% -10%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse 50% 50%, rgba(226, 170, 80, calc(0.18 + 0.12 * var(--flicker, 0.5))), transparent 70%); filter: blur(2rem); }
+  background: radial-gradient(ellipse 50% 50%, rgba(222, 106, 46, calc(0.18 + 0.12 * var(--flicker, 0.5))), transparent 70%); filter: blur(2rem); }
 .oracle { position: relative; }
 .oracle canvas, .oracle img { display: block; width: 100%; aspect-ratio: var(--ratio); opacity: 0; transition: opacity 1.6s var(--veil), filter 1s var(--veil);
   -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
@@ -33,8 +35,8 @@ em { color: var(--red); }
 .actor { top: 13rem; width: 40rem; padding: 1.2rem; border-radius: 21rem 21rem 0.6rem 0.6rem; z-index: 4; }
 .actor-l { left: 3.5rem; } .actor-r { left: auto; right: 3.5rem; }
 .icon { border-radius: 20rem 20rem 0.3rem 0.3rem; }
-.actor::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -9rem; height: 6rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(226, 170, 80, 0.22), transparent 70%); pointer-events: none; }
-.actor { box-shadow: inset 0 0 0 0.25rem rgba(40, 25, 8, 0.7), inset 0 0.4rem 0.8rem rgba(255, 240, 190, 0.35), 0 0 6rem rgba(226, 170, 80, 0.18), 0 3rem 6rem rgba(0, 0, 0, 0.6); }
+.actor::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -9rem; height: 6rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(222, 106, 46, 0.22), transparent 70%); pointer-events: none; }
+.actor { box-shadow: inset 0 0 0 0.25rem rgba(45, 14, 5, 0.7), inset 0 0.4rem 0.8rem rgba(255, 200, 150, 0.3), 0 0 6rem rgba(222, 106, 46, 0.18), 0 3rem 6rem rgba(0, 0, 0, 0.6); }
 .halo-rays { width: 40rem; height: 40rem; }
 .candle { top: 73rem; } .candle-left { left: 19.5rem; } .candle-right { left: 166rem; }
 
@@ -57,7 +59,7 @@ em { color: var(--red); }
 .book.closing .mean { font-size: 4rem; }
 .book.closing li, .book.closing li:first-child { font-size: 2.6rem; }
 .book.closing li.key, .book.closing li.key:first-child { font-size: 3.2rem; }
-.book li.advice { background: rgba(226, 182, 90, 0.08); }
+.book li.advice { background: rgba(230, 132, 70, 0.08); }
 
 /* ---------- choices ---------- */
 .choices { left: 58rem; right: 58rem; top: 64rem; bottom: 9rem; }
@@ -65,16 +67,16 @@ em { color: var(--red); }
 .choices.orbit { left: 62rem; right: 62rem; top: 64rem; }
 .orbit .choice, .orbit .choice:nth-child(even) { font-size: 3.6rem; padding: 1.6rem 1rem; }
 .choices.onward { left: 70rem; right: 70rem; top: auto; bottom: 10rem; }
-.choices.onward .choice:hover { background: var(--ink); color: #120e0a; }
-.choice:hover, .choice:focus-visible { background-color: rgba(238, 227, 200, 0.06); }
-.birth-hour option { background: #1a140e; color: var(--ink); }
+.choices.onward .choice:hover { background: var(--ink); color: #1a0603; }
+.choice:hover, .choice:focus-visible { background-color: rgba(241, 220, 198, 0.06); }
+.birth-hour option { background: #1e0a05; color: var(--ink); }
 .name-input, .birth-input { color: var(--ink); }
 
 /* ---------- the camera, in the middle where the eye was ---------- */
 [data-scene="shoot"] .mirror { left: 59rem; top: 4rem; }
 [data-scene="shoot"] .glass { width: 74rem; height: 74rem; }
-.glass { box-shadow: 0 0 0 1.4rem #3a2a14, 0 0 0 1.6rem var(--gold-3), 0 0 0 3.4rem rgba(201, 161, 69, 0.18), 0 0 8rem rgba(226, 170, 80, 0.25); background: conic-gradient(var(--gold-2) calc(var(--p) * 360deg), rgba(238, 227, 200, 0.12) 0); }
-.cue-word { background: rgba(17, 13, 9, 0.88); color: var(--red); border-color: rgba(226, 182, 90, 0.5); }
+.glass { box-shadow: 0 0 0 1.4rem #3d1a0c, 0 0 0 1.6rem var(--gold-3), 0 0 0 3.4rem rgba(207, 124, 62, 0.18), 0 0 8rem rgba(222, 106, 46, 0.25); background: conic-gradient(var(--gold-2) calc(var(--p) * 360deg), rgba(241, 220, 198, 0.12) 0); }
+.cue-word { background: rgba(20, 7, 4, 0.88); color: var(--red); border-color: rgba(230, 132, 70, 0.5); }
 .dots span.is-done { color: var(--ink); }
 
 /* ---------- the card ---------- */
@@ -82,19 +84,19 @@ em { color: var(--red); }
 .card { color: #2a1f16; --ink: #2a1f16; --ink-dim: rgba(42, 31, 22, 0.58); --ink-line: rgba(42, 31, 22, 0.32); --red: #a3392a; }
 
 /* ---------- the start screen: the eye in the dark ---------- */
-.cover { background: var(--grain), radial-gradient(ellipse 60% 55% at 50% 32%, #2a1c10, #0f0b07 60%, #060403); color: var(--ink); }
-.ghost { color: #3b3024; opacity: 0.9; }
+.cover { background: var(--grain), radial-gradient(ellipse 60% 55% at 50% 30%, #4a1a0b, #170603 60%, #060201); color: var(--ink); }
+.ghost { color: #4a2216; opacity: 0.9; }
 .eye { width: 92rem; margin-bottom: 3rem; padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .letter-ring, .cover-rays { display: none; }
 .lead { color: var(--ink-dim); }
-.cover h1 { color: var(--ink); text-shadow: 0 0 3rem rgba(226, 170, 80, 0.25); }
-.asks { color: rgba(238, 227, 200, 0.5); }
-.band { background: #050403; border-top: 0.1rem solid rgba(226, 182, 90, 0.2); }
-.notice { background: var(--grain), #0a0806; color: var(--ink); }
+.cover h1 { color: var(--ink); text-shadow: 0 0 3rem rgba(222, 106, 46, 0.25); }
+.asks { color: rgba(241, 220, 198, 0.5); }
+.band { background: #070201; border-top: 0.1rem solid rgba(230, 132, 70, 0.2); }
+.notice { background: var(--grain), #0b0302; color: var(--ink); }
 .how { --paper: #f1ede4; }
-.credit { position: absolute; left: 3.5rem; top: 2.4rem; width: 40rem; z-index: 8; font-size: 1.3rem; letter-spacing: 0.04em; color: rgba(238, 227, 200, 0.35); }
-.cta { color: var(--ink); border-color: rgba(238, 227, 200, 0.5); }
-.cta:hover, .cta:focus-visible { background: var(--ink); color: #120e0a; }
+.credit { position: absolute; left: 3.5rem; top: 2.4rem; width: 40rem; z-index: 8; font-size: 1.3rem; letter-spacing: 0.04em; color: rgba(241, 220, 198, 0.35); }
+.cta { color: var(--ink); border-color: rgba(241, 220, 198, 0.5); }
+.cta:hover, .cta:focus-visible { background: var(--ink); color: #1a0603; }
 [data-scene="menu"] .bubble { top: 30rem; min-height: 0; }
 [data-scene="menu"] .book { top: 40rem; }
 /* the way out of a reading: top right, above the right screen, clear of the candle */
@@ -112,12 +114,12 @@ em { color: var(--red); }
 /* while it speaks it looks harder: closer, sharper, brighter */
 .oracle.is-staring video { scale: 1.13; filter: contrast(1.1) brightness(1.06) saturate(0.95); }
 .oracle.is-hot video { filter: sepia(0.2) saturate(1.5) hue-rotate(-12deg) brightness(1.05); }
-.film-elder { background: #070504; }
-.film-elder video { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; object-position: 50% 30%; opacity: 0; filter: brightness(0.85);
+.film-elder { background: #070201; }
+.film-elder video { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; object-position: 50% 30%; opacity: 0; filter: sepia(0.3) hue-rotate(-14deg) saturate(1.35) brightness(0.85);
   transition: opacity 1.6s var(--veil), filter 0.9s var(--veil), scale 1.4s var(--veil); }
 .film-elder.is-ready video { opacity: 1; }
-.film-elder.is-speaking video { filter: brightness(1.12) saturate(1.25) contrast(1.05); scale: 1.04; }
-.film-elder.is-quiet video { filter: brightness(0.5) saturate(0.7); }
+.film-elder.is-speaking video { filter: sepia(0.3) hue-rotate(-14deg) saturate(1.5) brightness(1.12) contrast(1.05); scale: 1.04; }
+.film-elder.is-quiet video { filter: sepia(0.3) hue-rotate(-14deg) saturate(1) brightness(0.5); }
 .film-halo { position: absolute; left: 50%; top: 34%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0.45;
   background: radial-gradient(circle, transparent 38%, rgba(255, 205, 120, 0.22) 50%, rgba(255, 190, 100, 0.08) 60%, transparent 70%); transition: opacity 0.9s var(--veil); }
 .film-saint-r .film-halo { left: 58%; top: 28%; }
@@ -126,3 +128,5 @@ em { color: var(--red); }
 .eye .film-eye { border-radius: 0; }
 .actor .halo-rays, .film-elder ~ .frame-sheen { display: none; }
 .film-halo { display: none; } /* a ring on footage looked pasted on */
+/* the screen frames in the eye's copper, not yellow gold */
+.actor { background: var(--grain), linear-gradient(160deg, #6e2c12 0%, #d08a52 18%, #93461f 36%, #e7a873 55%, #7c3517 78%, #c0773f 100%); background-size: 300px, 100%; }
