@@ -14,7 +14,7 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
-import { createEye, createElder } from "./film.js";
+import { createEye, createElder, createRoom } from "./film.js";
 
 // The ones in the room: the eye in the middle that sees through you, and on the two screens at its
 // sides two prophets (painted.js) who speak for it in turn. Same API as one character, so the
@@ -140,7 +140,7 @@ function build() {
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
   decor.setAttribute("aria-hidden", "true");
-  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "oracle-wrap", master.eye.el), h("div", "actor actor-l", master.left.el), h("div", "actor actor-r", master.right.el), table, bubble, book, choices, mirror, card, enough, promise, h("p", "credit", "영상: Mixkit 무료 라이선스, 색을 바꿈")));
+  stage.replaceChildren(h("div", "scene", h("div", "room"), createRoom(), decor, h("div", "oracle-wrap", master.eye.el), h("div", "actor actor-l", master.left.el), h("div", "actor actor-r", master.right.el), table, bubble, book, choices, mirror, card, enough, promise, h("p", "credit", "영상: Mixkit 무료 라이선스, 색을 바꿈")));
   ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
 }

@@ -3,7 +3,7 @@
    Laid over yeonja.css and rich.css: the colours turn round (ivory and gold on near black), the
    scroll goes, everything is set round the eye. ARTIFICIAL: every colour, size and timing here. */
 :root {
-  --shafts: 0.3;
+  --shafts: 0.16;
   --ink: #f1dcc6; --ink-dim: rgba(241, 220, 198, 0.6); --ink-line: rgba(241, 220, 198, 0.24);
   --red: #ec9a58; --vellum: #140603; --gesso: #0b0302; --cover: #0d0403; --grey: #3e2219;
   /* the gold turns to the eye's own amber and copper */
@@ -115,11 +115,11 @@ em { color: var(--red); }
 .oracle.is-staring video { scale: 1.13; filter: contrast(1.1) brightness(1.06) saturate(0.95); }
 .oracle.is-hot video { filter: sepia(0.2) saturate(1.5) hue-rotate(-12deg) brightness(1.05); }
 .film-elder { background: #070201; }
-.film-elder video { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; object-position: 50% 30%; opacity: 0; filter: sepia(0.3) hue-rotate(-14deg) saturate(1.35) brightness(0.85);
+.film-elder video { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; object-position: 50% 30%; opacity: 0; filter: brightness(0.9);
   transition: opacity 1.6s var(--veil), filter 0.9s var(--veil), scale 1.4s var(--veil); }
 .film-elder.is-ready video { opacity: 1; }
-.film-elder.is-speaking video { filter: sepia(0.3) hue-rotate(-14deg) saturate(1.5) brightness(1.12) contrast(1.05); scale: 1.04; }
-.film-elder.is-quiet video { filter: sepia(0.3) hue-rotate(-14deg) saturate(1) brightness(0.5); }
+.film-elder.is-speaking video { filter: brightness(1.1) contrast(1.04); scale: 1.04; }
+.film-elder.is-quiet video { filter: brightness(0.55) saturate(0.85); }
 .film-halo { position: absolute; left: 50%; top: 34%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0.45;
   background: radial-gradient(circle, transparent 38%, rgba(255, 205, 120, 0.22) 50%, rgba(255, 190, 100, 0.08) 60%, transparent 70%); transition: opacity 0.9s var(--veil); }
 .film-saint-r .film-halo { left: 58%; top: 28%; }
@@ -130,3 +130,19 @@ em { color: var(--red); }
 .film-halo { display: none; } /* a ring on footage looked pasted on */
 /* the screen frames in the eye's copper, not yellow gold */
 .actor { background: var(--grain), linear-gradient(160deg, #6e2c12 0%, #d08a52 18%, #93461f 36%, #e7a873 55%, #7c3517 78%, #c0773f 100%); background-size: 300px, 100%; }
+
+/* ---------- presence: no frames, the room is real (2026-12-04) ----------
+   The elders are not pictures on a wall: they sit in the dark at either side, life size, their
+   edges lost in shadow. Real tea lights line the floor, incense smoke drifts in front of everything. */
+.actor { top: 3rem; width: 52rem; padding: 0; border-radius: 0; background: none; box-shadow: none !important; transform: none !important; }
+.actor-l { left: -1rem; } .actor-r { left: auto; right: -1rem; }
+.actor::after, .candle { display: none !important; }
+.film-elder { border-radius: 0; background: transparent;
+  -webkit-mask: radial-gradient(ellipse 48% 50% at 50% 47%, #000 45%, transparent 100%); mask: radial-gradient(ellipse 48% 50% at 50% 47%, #000 45%, transparent 100%); }
+.film-elder::after { display: none; }
+.film-room { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.film-floor { position: absolute; left: 0; bottom: -3rem; width: 100%; height: 26rem; object-fit: cover; object-position: 50% 30%; mix-blend-mode: screen; opacity: 0.36; filter: blur(0.25rem) brightness(0.8);
+  -webkit-mask: linear-gradient(to top, #000 25%, transparent 95%); mask: linear-gradient(to top, #000 25%, transparent 95%); }
+.film-smoke { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; opacity: 0.14; filter: sepia(1) hue-rotate(-18deg) saturate(1.6); }
+.film-room { z-index: 5; }
+.film-floor { z-index: 1; }

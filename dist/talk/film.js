@@ -58,3 +58,14 @@ export function createElder({ name }) {
     pose() {}, desk() {}, hold() {},
   };
 }
+
+// the room itself: a row of real tea lights along the floor and incense smoke drifting across,
+// both laid over the dark by light (screen), so the visitor stands in a place, not before a page
+export function createRoom() {
+  const el = document.createElement("div");
+  el.className = "film-room";
+  const floor = clip("floor"); floor.className = "film-floor";
+  const smoke = clip("smoke"); smoke.className = "film-smoke";
+  el.append(smoke, floor);
+  return el;
+}
